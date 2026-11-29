@@ -1,11 +1,11 @@
-version = "0.1.1"
+version = "0.1.2"
 build = 1
 build_from_source = ["pwn-report"]
 
 # pwn-report's own release; the SHA-256 is the one in that release's SHA256SUMS.txt
 [[wheel_source]]
 name = "pwn-report"
-version = "0.1.1"
-url = "https://github.com/Real-Fruit-Snacks/pwn-report/releases/download/v0.1.1/pwn_report-0.1.1.tar.gz"
-size = 1009409
-sha256 = "47ef370961e3a47f2fbb38931b94b9abfe64c3efde83d9832bd048f2a83ea018"
+version = "0.1.2"
+url = "https://github.com/Real-Fruit-Snacks/pwn-report/releases/download/v0.1.2/pwn_report-0.1.2.tar.gz"
+size = 1049016
+sha256 = "39c428d1e9dc1839303205bd394bc5673ddbbb43ce7da10fe35192853d4ccdb7"
