@@ -25,6 +25,7 @@ forest/dc01 > tool install certipy
 - [All 41 Packages, Offline Mirror, Configuration & Known Issues](docs/PACKAGES.md)
 - [Package Format & Build Guide](docs/guide.md) · [Tested Record & Limits](docs/tested.md)
 - [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+- [Issues](https://github.com/Real-Fruit-Snacks/pwn-shop/issues): questions and bug reports
 
 ## License
 
