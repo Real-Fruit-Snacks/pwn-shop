@@ -1,0 +1,21 @@
+version = "1.7.9"
+build = 1
+
+# Both downloads match GitHub's release API SHA-256 digests and their upstream minisign signatures.
+
+[[source]]
+url = "https://github.com/BishopFox/sliver/releases/download/v1.7.9/sliver-server_linux-amd64"
+size = 301351072
+sha256 = "6c54ea94961f15de22bb765911b850d054e66f69069e4b799ab7cc3134e8ef36"
+to = "files/sliver-server"
+
+[[source]]
+url = "https://github.com/BishopFox/sliver/releases/download/v1.7.9/sliver-client_linux-amd64"
+size = 64712864
+sha256 = "9f66bd5d55ec190905688184b029032a0e8c454ff83b76c91884f65384207672"
+to = "files/sliver-client"
+
+[source_code]
+tag = "v1.7.9"
+commit = "6cf3ad78bdc6eed799186194e6f4e6fd662dcd8c"
+url = "https://github.com/BishopFox/sliver/archive/refs/tags/v1.7.9.tar.gz"
