@@ -1,0 +1,24 @@
+schema = 1
+kind = "kali"
+description = "Cross-platform command and control for adversary emulation"
+tags = ["c2", "redteam", "implant", "postexploitation"]
+upstream = "https://github.com/BishopFox/sliver"
+licence = "GPL-3.0"
+arch = "x86_64"
+examples = [
+  "sliver-server",
+  "sliver-client",
+]
+
+[[command]]
+name = "sliver-server"
+type = "binary"
+path = "files/sliver-server"
+
+[[command]]
+name = "sliver-client"
+type = "binary"
+path = "files/sliver-client"
+
+[data]
+home = [".sliver", ".sliver-client"]
