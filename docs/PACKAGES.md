@@ -78,6 +78,7 @@ pwn-broker keeps a Hack The Box machine in order on Kali Linux, and its `tool in
 | `rusthound-ce` | 2.5.52 | kali | `rusthound-ce` | MIT |
 | `sharphound` | 2.18.0 | upload | to upload: `SharpHound.exe` | GPL-3.0 |
 | `shell-tunnel` | 1.4.2 | both | `shell-tunnel`; to upload: `shell-tunnel`, `shell-tunnel.exe` | GPL-3.0 |
+| `sliver` | 1.7.9 | kali | `sliver-server`, `sliver-client` | GPL-3.0 |
 | `snaffler` | 1.0.244 | upload | to upload: `Snaffler.exe` | GPL-3.0 |
 | `sshuttle` | 2.0.0 | kali | `sshuttle`, on `python-3.13` | LGPL-2.1-or-later |
 | `targetedkerberoast` | 2024.12.16 | kali | `targetedKerberoast`, on `python-3.13` | GPL-3.0 |
@@ -98,7 +99,7 @@ The [guide](guide.md) has the package format, the runtime, `build.py` and CI. [C
 
 ## Source code
 
-Fifteen packages are under the GPL or the LGPL, which have whoever passes a program on say where its source is. pwn-shop hosts no source archives: each of those packages names the upstream commit its files were made from, the tag that names that commit when upstream has one, and upstream's own source archive for it. The same line is in the build's release notes and in its card, beside the zip. These are the sources of the current builds:
+Sixteen packages are under the GPL or the LGPL, which have whoever passes a program on say where its source is. pwn-shop hosts no source archives: each of those packages names the upstream commit its files were made from, the tag that names that commit when upstream has one, and upstream's own source archive for it. The same line is in the build's release notes and in its card, beside the zip. These are the sources of the current builds:
 
 | Package | Tag | Commit | Source archive |
 |---|---|---|---|
@@ -114,11 +115,12 @@ Fifteen packages are under the GPL or the LGPL, which have whoever passes a prog
 | `runascs` | `v1.5` | `a1e47b55952fadd46bf097be74a6efbcbe846c2b` | <https://github.com/antonioCoco/RunasCs/archive/refs/tags/v1.5.tar.gz> |
 | `sharphound` | `v2.18.0` | `d82326c2a0ac068a87718c7ad7f214a4f0969c53` | <https://github.com/SpecterOps/SharpHound/archive/refs/tags/v2.18.0.tar.gz> |
 | `shell-tunnel` | `v1.4.2` | `d60e29c9d62ecab34bf4fa00f189b910873b529d` | <https://github.com/Real-Fruit-Snacks/shell-tunnel/archive/refs/tags/v1.4.2.tar.gz> |
+| `sliver` | `v1.7.9` | `6cf3ad78bdc6eed799186194e6f4e6fd662dcd8c` | <https://github.com/BishopFox/sliver/archive/refs/tags/v1.7.9.tar.gz> |
 | `snaffler` | `1.0.244` | `50ed78372b2cdf6df5a61cfdf6fd49c0d575331f` | <https://github.com/SnaffCon/Snaffler/archive/refs/tags/1.0.244.tar.gz> |
 | `sshuttle` | `v2.0.0` | `a25c6862ba6b51569105e3108a9caa224521f0cb` | <https://github.com/sshuttle/sshuttle/archive/refs/tags/v2.0.0.tar.gz> |
 | `targetedkerberoast` | none | `ebed0790002dfae503eb5e5525a0630f131fa117` | <https://github.com/ShutdownRepo/targetedKerberoast/archive/ebed0790002dfae503eb5e5525a0630f131fa117.tar.gz> |
 
-`autorecon` and `targetedkerberoast` have no upstream releases and are pinned to a commit. `penelope` and `sshuttle` are wheels from PyPI whose files are byte for byte the ones at the tag. The first build of each that names its source is `autorecon` 2026.11.03 build 2, `runascs` 1.5 build 3, `shell-tunnel` 1.4.2 build 3, `targetedkerberoast` 2024.12.16 build 4, and build 2 of the other eleven; the builds published before those have no such line, and were made from the same upstream files. The [guide](guide.md#source-code) has the rule and where the line is written.
+`autorecon` and `targetedkerberoast` have no upstream releases and are pinned to a commit. `penelope` and `sshuttle` are wheels from PyPI whose files are byte for byte the ones at the tag. The first build of each that names its source is `autorecon` 2026.11.03 build 2, `runascs` 1.5 build 3, `shell-tunnel` 1.4.2 build 3, `sliver` 1.7.9 build 1, `targetedkerberoast` 2024.12.16 build 4, and build 2 of the other eleven; the builds published before those have no such line, and were made from the same upstream files. The [guide](guide.md#source-code) has the rule and where the line is written.
 
 ## Tested on
 

@@ -107,3 +107,7 @@ Changed on 2026-11-27:
 Changed on 2026-11-29:
 
 - `report` moves to 0.1.2, built from pwn-report v0.1.2's sdist: every report also has `report.html`, the same report as a page to read a box back in a browser, with screenshots shown as pictures, copied scans and exploits in fold-outs and the notes as typed. It has no script, loads nothing from the network and never links a copy a browser would run.
+
+Changed on 2026-11-30:
+
+- A new package, `sliver` 1.7.9: the `sliver-server` and `sliver-client` commands on Kali, from BishopFox Sliver v1.7.9's Linux x86-64 binaries, pinned to the SHA-256 digests in GitHub's release API and checked against upstream's minisign signatures. Its GPL source is the commit named by that tag.
