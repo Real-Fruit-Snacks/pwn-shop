@@ -120,7 +120,7 @@ Sixteen packages are under the GPL or the LGPL, which have whoever passes a prog
 | `sshuttle` | `v2.0.0` | `a25c6862ba6b51569105e3108a9caa224521f0cb` | <https://github.com/sshuttle/sshuttle/archive/refs/tags/v2.0.0.tar.gz> |
 | `targetedkerberoast` | none | `ebed0790002dfae503eb5e5525a0630f131fa117` | <https://github.com/ShutdownRepo/targetedKerberoast/archive/ebed0790002dfae503eb5e5525a0630f131fa117.tar.gz> |
 
-`autorecon` and `targetedkerberoast` have no upstream releases and are pinned to a commit. `penelope` and `sshuttle` are wheels from PyPI whose files are byte for byte the ones at the tag. The first build of each that names its source is `sliver` 1.7.9 build 1, `autorecon` 2026.11.03 build 2, `runascs` 1.5 build 3, `shell-tunnel` 1.4.2 build 3, `targetedkerberoast` 2024.12.16 build 4, and build 2 of the other eleven; the builds published before those have no such line, and were made from the same upstream files. The [guide](guide.md#source-code) has the rule and where the line is written.
+`autorecon` and `targetedkerberoast` have no upstream releases and are pinned to a commit. `penelope` and `sshuttle` are wheels from PyPI whose files are byte for byte the ones at the tag. The first build of each that names its source is `autorecon` 2026.11.03 build 2, `runascs` 1.5 build 3, `shell-tunnel` 1.4.2 build 3, `sliver` 1.7.9 build 1, `targetedkerberoast` 2024.12.16 build 4, and build 2 of the other eleven; the builds published before those have no such line, and were made from the same upstream files. The [guide](guide.md#source-code) has the rule and where the line is written.
 
 ## Tested on
 

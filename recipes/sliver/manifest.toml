@@ -21,4 +21,4 @@ type = "binary"
 path = "files/sliver-client"
 
 [data]
-home = [".sliver"]
+home = [".sliver", ".sliver-client"]
