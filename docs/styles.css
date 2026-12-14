@@ -528,3 +528,45 @@ p { margin: 0 0 1rem; text-wrap: pretty; }
     .equip td:nth-child(5)::before { content: "Licence  "; }
     .equip td:nth-child(n+4)::before { font: 600 .7rem/1 var(--rfs-font-mono); letter-spacing: .09em; text-transform: uppercase; color: var(--mute); white-space: pre; }
 }
+
+/* Use the illustration half of the cover. Keep the heading as live text. */
+@media screen and (forced-colors: none) {
+  @supports (font-size: 1cqi) {
+    .hero > div:first-child {
+      container-type: inline-size;
+    }
+    @container (min-width: 15rem) {
+      .hero > div:first-child > h1.title {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-block-size: min(40cqi, 19.5rem);
+        padding-inline-end: 50%;
+        font: 800 clamp(1.25rem, 10.22cqi, 5rem)/1 var(--rfs-font-display);
+        letter-spacing: .035em;
+        text-transform: uppercase;
+        overflow-wrap: anywhere;
+      }
+      .hero > div:first-child > h1.title::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: min(52%, 25.3rem);
+        border-radius: 0 8px 8px 0;
+        background: url("assets/cover-dark.png") right center / 186% auto no-repeat;
+        mask-image: linear-gradient(to right in oklab, transparent, #000 20%);
+        pointer-events: none;
+      }
+      .hero > div:first-child > h1.title::after {
+        width: min(94%, 4.599em);
+        height: clamp(2px, .055em, 4px);
+        margin-top: .28em;
+        background: var(--rfs-horizon-rule);
+      }
+      :is([data-theme="light"], [data-theme="dayshift"]) .hero > div:first-child > h1.title::before {
+        background-image: url("assets/cover-light.png");
+      }
+    }
+  }
+}
