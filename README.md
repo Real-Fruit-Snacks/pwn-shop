@@ -3,8 +3,10 @@
 Tool packages for pwn-broker, built from upstream releases
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/panel-dark.svg">
-  <img alt="A terminal in a pwn-shop checkout beside the checkout's folder. python build.py build kerbrute downloads the upstream file into .cache/, where it is kept under its SHA-256 once its size and hash match the pin in recipes/kerbrute/recipe.toml; dist/ fills with kerbrute-1.0.3-1.zip, holding LICENSE, files/kerbrute_linux_amd64 and manifest.toml, then its card and index.toml. python build.py check kerbrute passes, and tool install kerbrute at a pwn-broker prompt installs kerbrute 1.0.3" src="docs/assets/panel-light.svg" width="100%">
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/assets/panel-dark.svg">
+  <source media="(max-width: 640px)" srcset="docs/assets/panel-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover-dark.svg">
+  <img src="docs/assets/cover-light.svg" alt="Pwn Shop. A steel parcel sealed with orange tape above an alpine lake." width="100%">
 </picture>
 
 ```text
@@ -26,6 +28,12 @@ forest/dc01 > tool install certipy
 - [Package Format & Build Guide](docs/guide.md) · [Tested Record & Limits](docs/tested.md)
 - [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 - [Issues](https://github.com/Real-Fruit-Snacks/pwn-shop/issues): questions and bug reports
+
+## Reporting an issue
+
+Keep personal details and private system names out of public reports.
+Check screenshots for account details before sharing them.
+Use the [security policy](SECURITY.md) for sensitive reports.
 
 ## License
 
