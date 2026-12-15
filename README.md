@@ -6,7 +6,7 @@ Tool packages for pwn-broker, built from upstream releases
   <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/assets/panel-dark.svg">
   <source media="(max-width: 640px)" srcset="docs/assets/panel-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover-dark.svg">
-  <img src="docs/assets/cover-light.svg" alt="Pwn Shop. A steel parcel sealed with orange tape above an alpine lake." width="100%">
+  <img src="docs/assets/cover-light.svg" alt="Pwn Shop. An orange cable car carries a parcel across an alpine lake at sunrise." width="100%">
 </picture>
 
 ```text
