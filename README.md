@@ -21,6 +21,12 @@ forest/dc01 > tool install certipy
 - **Offline mirror ready:** Run `sh fetch.sh ~/pwn-packages` to verify and mirror the entire published index locally (`tools_index` in `/opt/pwn-broker/config.toml`).
 - **CI verified in Kali:** Every package is tested with `pwn-broker`'s installer inside an offline Kali Linux container before publishing.
 
+## Pwn handbook
+
+[Broker](https://real-fruit-snacks.github.io/pwn-broker/) · [Term](https://real-fruit-snacks.github.io/pwn-term/) · **Shop** · [Playbooks](https://real-fruit-snacks.github.io/pwn-playbooks/) · [Report](https://real-fruit-snacks.github.io/pwn-report/)
+
+Looking for the desktop terminal? Get [pwn-term](https://real-fruit-snacks.github.io/pwn-term/#downloads) separately for Windows or Linux.
+
 ## Documentation
 
 - [Project Page (pwn handbook)](https://real-fruit-snacks.github.io/pwn-shop/)
