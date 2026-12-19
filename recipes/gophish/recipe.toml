@@ -12,7 +12,7 @@ unpack = true
 
 # Source-pinned launcher, replaced with its exact commit below before publication.
 [[source]]
-url = "https://raw.githubusercontent.com/Real-Fruit-Snacks/pwn-shop/SELF/recipes/gophish/launch.sh"
-size = 0
-sha256 = "SELF"
+url = "https://raw.githubusercontent.com/Real-Fruit-Snacks/pwn-shop/14bdcbc160abfdc382fd3ca4b6829fcf78a7e4f5/recipes/gophish/launch.sh"
+size = 185
+sha256 = "f516f0af419ae9ab307a0927c729463e2261f75b5bf0b4b98079923febc44d8e"
 to = "files/gophish"
