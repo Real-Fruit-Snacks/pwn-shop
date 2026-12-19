@@ -1,0 +1,5 @@
+# Upstream has no releases: the version is the date of the pinned commit.
+version = "2026.11.29"
+build = 1
+
+# Use upstream's official PyPI wheel for GraphSpy 1.8.1.

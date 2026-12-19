@@ -1,0 +1,5 @@
+# Upstream has no releases: the version is the date of the pinned monorepo commit.
+version = "2026.12.18"
+build = 1
+
+# Use the official PyPI wheels for the monorepo's three subprojects.
