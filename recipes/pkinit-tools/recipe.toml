@@ -1,0 +1,10 @@
+# Upstream has no releases: the version is the date of the pinned commit.
+version = "2025.01.03"
+build = 1
+
+[[source]]
+url = "https://github.com/dirkjanm/PKINITtools/archive/0f0cfa542b0348609ad494713e84744234b2d3b0.zip"
+size = 19656
+sha256 = "e437b318e815f1c5401e9cbbe1703fe2125946d4a9539a61def993b4e307c674"
+unpack = true
+to = "files/pkinit-tools"

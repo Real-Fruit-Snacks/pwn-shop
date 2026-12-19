@@ -1,0 +1,30 @@
+schema = 2
+requires = ["python-3.13"]
+kind = "kali"
+description = "PKINIT TGT, NT-hash recovery and S4U2Self tickets"
+tags = ["ad", "kerberos", "pkinit", "certificates"]
+upstream = "https://github.com/dirkjanm/PKINITtools"
+licence = "MIT"
+arch = "x86_64"
+examples = [
+  "gettgtpkinit.py {domain}/user user.ccache -cert-pfx user.pfx -pfx-pass 'password' -dc-ip {ip}",
+  "getnthash.py {domain}/user -key AS_REP_KEY -dc-ip {ip}",
+  "gets4uticket.py 'kerberos+ccache://{domain}\\host$:host.ccache@{hostname}' cifs/{hostname} administrator host.ccache",
+]
+
+[[command]]
+name = "gettgtpkinit.py"
+type = "python-script"
+script = "files/pkinit-tools/PKINITtools-0f0cfa542b0348609ad494713e84744234b2d3b0/gettgtpkinit.py"
+
+[[command]]
+name = "getnthash.py"
+type = "python-script"
+script = "files/pkinit-tools/PKINITtools-0f0cfa542b0348609ad494713e84744234b2d3b0/getnthash.py"
+
+[[command]]
+name = "gets4uticket.py"
+type = "python-script"
+script = "files/pkinit-tools/PKINITtools-0f0cfa542b0348609ad494713e84744234b2d3b0/gets4uticket.py"
+
+[python]
