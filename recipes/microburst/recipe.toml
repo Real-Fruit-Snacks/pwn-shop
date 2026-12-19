@@ -1,0 +1,10 @@
+# Upstream has no releases: the version is the date of the pinned commit.
+version = "2026.06.29"
+build = 1
+
+[[source]]
+url = "https://github.com/NetSPI/MicroBurst/archive/90f1356e5ba27dc8e7396e1a8225d2b8b36e7912.zip"
+size = 187228
+sha256 = "492b22bab8c5b1cda9146bf79592ba85639f8650194dcbf0c64e1f6ac79c4966"
+unpack = true
+to = "files/microburst"
