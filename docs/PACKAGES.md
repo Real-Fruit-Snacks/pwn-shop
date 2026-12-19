@@ -155,6 +155,8 @@ Nineteen packages are under the GPL or the LGPL, which have whoever passes a pro
 
 [docs/tested.md](tested.md) is the full record: counts, runs, commits and dates, and what has not been run.
 
+- All nine new SEC665 native packages and `playbooks` 2026.12.18 built and passed `build.py check`; the final ten-package set was installed and help-tested in Kali under WSL with networking isolated. All nine native packages rebuilt byte for byte.
+
 ## Known issues
 
 - Packages are x86_64 with glibc only. From build 3 on, `certipy` and `targetedkerberoast` carry wheels for their runtime's Python 3.13 only.
