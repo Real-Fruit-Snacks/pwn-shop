@@ -1,0 +1,10 @@
+version = "0.5.1"
+build = 1
+build_from_source = ["bofhound", "future", "impacket"]
+
+[[wheel_source]]
+name = "bofhound"
+version = "0.5.1"
+url = "https://github.com/coffeegist/bofhound/archive/v0.5.1.zip"
+size = 1381992
+sha256 = "654b9ad9fd17b9c9fa0de019fd84f27252b2d14352678825d1737803586eb2ac"

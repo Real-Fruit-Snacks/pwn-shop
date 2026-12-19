@@ -1,0 +1,6 @@
+# CPython 3.13-compatible wheels; BOFHound's older constraints select
+# native versions that are unavailable for this runtime.
+markupsafe>=3.0.4,<4
+cffi>=2.1.1,<3
+cryptography>=51.0.1,<52
+pyopenssl>=26.5.1,<27

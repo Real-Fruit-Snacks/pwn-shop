@@ -187,6 +187,8 @@ Everything the packages, `build.py` and `fetch.sh` have been run on, with the co
 - `ansible` 2.22.1 build 1 uses upstream's official PyPI wheel and passed installation and help checks for all nine commands in Kali with networking isolated. A trial wheel built from the GitHub ZIP was rejected because that archive stores the `ansible_release.py` symlink target as plain text. No playbook or managed host was run.
 - `sccmhunter` 2.0.0 build 1 was dependency-locked, built and passed `build.py check`; its command started in offline Kali. No SCCM discovery or target operation was performed.
 - `evilginx` 1.1.0 was reviewed and left unpublished on a compatibility hold. Its Python 2-only source and legacy OpenResty 1.11.2.2/`certbot-auto` dependencies are not a supported Python 3.13 package. No source upload was substituted for a working tool.
+- `pywhisker` 1.0.0, `pkinit-tools` 2025.01.03 and `bofhound` 0.5.1 were dependency-locked, built and passed `build.py check`. All three tools and all three PKINITtools commands passed installation and help checks in Kali with networking isolated. No Shadow Credentials, PKINIT, BloodHound conversion or target operation was performed.
+- BOFHound's `future` and `impacket` dependencies were built from their hash-pinned sources. Plain version overrides for MarkupSafe, CFFI, cryptography and pyOpenSSL were applied both by `uv` and to the built wheel's `Requires-Dist` metadata; a focused unit test covered the metadata rewrite and preservation of unrelated entries. Offline installation then confirmed that the locked wheels and BOFHound's own metadata agree.
 
 ## Known limits
 

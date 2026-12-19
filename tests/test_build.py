@@ -1328,6 +1328,23 @@ def test_direct_requirements_are_pinned_and_record_is_updated(tmp_path, net):
     assert f"{info}/METADATA,sha256={digest},{len(changed)}" in record
 
 
+def test_version_overrides_are_written_into_wheel_metadata(tmp_path, net):
+    info = "demo-1.0.dist-info"
+    metadata = (
+        b"Metadata-Version: 2.1\nName: demo\nVersion: 1.0\n"
+        b"Requires-Dist: requests (>=2)\n"
+        b"Requires-Dist: click>=8; python_version >= '3.13'\n"
+    )
+    path = make_wheel(tmp_path, "demo", "1.0", extra={f"{info}/METADATA": metadata})
+    overrides = tmp_path / "overrides.in"
+    overrides.write_text("requests>=3,<4\n", encoding="utf-8")
+    build._pin_wheel_requirements(path, [], overrides)
+    with zipfile.ZipFile(path) as zf:
+        changed = zf.read(f"{info}/METADATA")
+    assert b"Requires-Dist: requests>=3,<4\n" in changed
+    assert b"Requires-Dist: click>=8; python_version >= '3.13'\n" in changed
+
+
 def test_direct_archive_lock_becomes_an_ordinary_hashed_pin(tmp_path, net):
     r, _cache, sha = direct_source_recipe(tmp_path, net)
     text = (
