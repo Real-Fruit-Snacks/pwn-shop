@@ -1,6 +1,15 @@
 # Upstream has no releases: the version is the date of the pinned commit.
 version = "2025.01.03"
 build = 1
+build_from_source = ["oscrypto"]
+
+# This commit accepts multi-digit OpenSSL version components (Ubuntu has 3.0.13).
+[[wheel_source]]
+name = "oscrypto"
+version = "1.3.0"
+url = "https://github.com/wbond/oscrypto/archive/1547f535001ba568b239b8797465536759c742a3.zip"
+size = 423817
+sha256 = "3355c1e778a4b8682c4b5da03b03f4b4cf035c31913bfdc7b015da7fda78a4bd"
 
 [[source]]
 url = "https://github.com/dirkjanm/PKINITtools/archive/0f0cfa542b0348609ad494713e84744234b2d3b0.zip"
