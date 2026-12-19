@@ -1,0 +1,9 @@
+version = "3.281.0"
+build = 1
+
+[[source]]
+url = "https://github.com/pulumi/pulumi/releases/download/v3.281.0/pulumi-v3.281.0-linux-x64.tar.gz"
+size = 85241951
+sha256 = "8518ab4ea43bc32825b4c618d80657e201258e16c32f98b745b51cf8ef28a8da"
+member = "pulumi/pulumi"
+to = "files/pulumi"

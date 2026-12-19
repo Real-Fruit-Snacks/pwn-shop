@@ -1,0 +1,22 @@
+schema = 1
+kind = "both"
+description = "Secret discovery"
+tags = [
+  "trufflehog",
+]
+upstream = "https://github.com/trufflesecurity/trufflehog"
+licence = "GPL-3.0"
+arch = "x86_64"
+examples = [
+  "trufflehog filesystem /path/to/authorized-checkout --no-verification",
+  "trufflehog git https://github.com/OWNER/REPO --no-verification",
+]
+
+[[command]]
+name = "trufflehog"
+type = "binary"
+path = "files/trufflehog"
+
+[[upload]]
+path = "files/trufflehog.exe"
+as = "trufflehog.exe"

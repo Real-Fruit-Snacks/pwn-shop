@@ -116,3 +116,10 @@ Changed on 2026-11-30:
 Changed on 2026-12-04:
 
 - `playbooks` moves to 2026.12.04: pwn-playbooks' release with 143 playbooks, adding `exam-report`, `aws`, `auth-sessions`, `av-evasion`, `s3-compatible-services`, `restricted-sessions`, `symlink-attacks` and `forest-trusts`, and extending eighteen others.
+
+Changed on 2026-12-19:
+
+- Nine new build-1 packages for advanced operations: `terraform` 1.17.3, `packer` 1.16.3, `pulumi` 3.281.0, `gophish` 0.12.1, `sharpsccm` 2.0.14, `azurehound` 3.1.6, `trufflehog` 3.100.2, `gitleaks` 8.30.1 and `donut` 1.1. The catalog has 51 recipes. Every upstream asset is pinned by size and SHA-256, with its executable member and licence recorded.
+- `sharpsccm`, `azurehound` and `trufflehog` carry `[source_code]` with their exact upstream tag, full release commit and source archive. `terraform` and `packer` carry the upstream Business Source License 1.1 text.
+
+- `playbooks` moves to 2026.12.18: 166 playbooks from pwn-playbooks v2026.12.18, adding 23 playbooks.

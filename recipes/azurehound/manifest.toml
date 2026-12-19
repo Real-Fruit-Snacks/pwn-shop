@@ -1,0 +1,17 @@
+schema = 1
+kind = "upload"
+description = "Entra ID collection"
+tags = [
+  "azurehound",
+]
+upstream = "https://github.com/SpecterOps/AzureHound"
+licence = "GPL-3.0"
+arch = "x86_64"
+examples = [
+  ".\\AzureHound.exe --help",
+  ".\\AzureHound.exe -h",
+]
+
+[[upload]]
+path = "files/AzureHound.exe"
+as = "AzureHound.exe"

@@ -1,0 +1,14 @@
+version = "3.1.6"
+build = 1
+
+[[source]]
+url = "https://github.com/SpecterOps/AzureHound/releases/download/v3.1.6/AzureHound_v3.1.6_windows_amd64.zip"
+size = 5334450
+sha256 = "17f1a9d742c7b1c5038259f237c16e219a1c7ee049c4a8cc74eef35e08f21d39"
+member = "azurehound.exe"
+to = "files/AzureHound.exe"
+
+[source_code]
+tag = "v3.1.6"
+commit = "bebffccae147d6c5ba76289a15742861bbbf2a7f"
+url = "https://github.com/SpecterOps/AzureHound/archive/refs/tags/v3.1.6.tar.gz"

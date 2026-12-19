@@ -1,0 +1,17 @@
+schema = 1
+kind = "upload"
+description = "SCCM client operations"
+tags = [
+  "sharpsccm",
+]
+upstream = "https://github.com/Mayyhem/SharpSCCM"
+licence = "GPL-3.0"
+arch = "x86_64"
+examples = [
+  ".\\SharpSCCM.exe local triage",
+  ".\\SharpSCCM.exe local secrets -m disk",
+]
+
+[[upload]]
+path = "files/SharpSCCM.exe"
+as = "SharpSCCM.exe"

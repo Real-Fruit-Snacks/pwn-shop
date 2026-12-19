@@ -1,0 +1,18 @@
+schema = 1
+kind = "kali"
+description = "Phishing infrastructure"
+tags = [
+  "gophish",
+]
+upstream = "https://github.com/gophish/gophish"
+licence = "MIT"
+arch = "x86_64"
+examples = [
+  "gophish --help",
+  "gophish",
+]
+
+[[command]]
+name = "gophish"
+type = "binary"
+path = "files/gophish"
