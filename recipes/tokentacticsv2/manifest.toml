@@ -1,0 +1,17 @@
+schema = 1
+kind = "upload"
+description = "Entra token workflows as a complete PowerShell source archive"
+tags = ["entra", "cloud", "tokens", "powershell"]
+upstream = "https://github.com/f-bader/TokenTacticsV2"
+licence = "BSD-3-Clause"
+arch = "x86_64"
+examples = [
+  "Import-Module ./TokenTactics.psd1",
+  "Get-Help Get-EntraIDTokenFromDeviceCode",
+  "Get-EntraIDTokenFromDeviceCode -Client MSGraph",
+]
+
+[[upload]]
+path = "files/tokentacticsv2/TokenTacticsV2-9e48d5f0e2fecf5bbbd04b8924822d31fcd161f5.zip"
+as = "TokenTacticsV2-9e48d5f0e2fecf5bbbd04b8924822d31fcd161f5.zip"
+note = "Complete upstream PowerShell module and documentation; extract before importing TokenTactics.psd1"

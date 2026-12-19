@@ -1,0 +1,10 @@
+# Upstream has no releases: the version is the date of the pinned commit.
+version = "2026.09.13"
+build = 1
+
+# Keep the complete PowerShell module and its documentation in the upstream archive.
+[[source]]
+url = "https://github.com/f-bader/TokenTacticsV2/archive/9e48d5f0e2fecf5bbbd04b8924822d31fcd161f5.zip"
+size = 1887922
+sha256 = "5a12e18a6484142493525300eba73fb1231eab092385f86b523668905529f251"
+to = "files/tokentacticsv2/TokenTacticsV2-9e48d5f0e2fecf5bbbd04b8924822d31fcd161f5.zip"

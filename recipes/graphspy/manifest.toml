@@ -1,0 +1,23 @@
+schema = 2
+requires = ["python-3.13"]
+kind = "kali"
+description = "Entra ID and Microsoft 365 operations with a browser GUI"
+tags = ["entra", "cloud", "m365", "graph"]
+upstream = "https://github.com/RedByte1337/GraphSpy"
+licence = "BSD-3-Clause"
+arch = "x86_64"
+examples = [
+  "graphspy",
+  "graphspy --interface 127.0.0.1 --port 5000",
+  "graphspy --database lab.db --log-level DEBUG",
+]
+
+[[command]]
+name = "graphspy"
+type = "python-entry"
+entry = "graphspy"
+
+[data]
+home = [".local/share/graphspy"]
+
+[python]
