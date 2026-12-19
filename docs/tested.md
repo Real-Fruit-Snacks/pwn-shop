@@ -178,6 +178,12 @@ Everything the packages, `build.py` and `fetch.sh` have been run on, with the co
 - Packages have been installed on Kali by the `kali` job, inside the Kali image with the network off, and by hand under WSL as root and as a normal user. Nothing has been installed on a full Kali desktop.
 - `fetch.sh` from Git Bash on Windows since it changed to `curl`.
 
+## Package additions, 2026-12-19
+
+- The complete shop unit suite passed: 1673 passed, 22 skipped, warnings treated as errors.
+- All nine new native packages and `playbooks` 2026.12.18 built and passed `build.py check`; all nine native packages rebuilt byte for byte.
+- The final ten-package set was installed and help-tested in Kali under WSL with an isolated network namespace: `azurehound`, `donut`, `gitleaks`, `gophish`, `packer`, `pulumi`, `sharpsccm`, `terraform`, `trufflehog` and `playbooks` (166 playbooks). GoPhish started through its source-pinned launcher with the full upstream distribution. No target operation was performed.
+
 ## Known limits
 
 - The index and the packages are not signed. The SHA-256 values in the index are the only check, and they catch a corrupted or swapped zip. They do not prove who published the index.
