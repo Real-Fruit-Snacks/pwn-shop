@@ -1,0 +1,21 @@
+schema = 2
+requires = ["python-3.13"]
+kind = "kali"
+description = "IPv6 DHCP and DNS spoofing for relaying IPv4 authentication"
+tags = ["ad", "network", "ipv6", "poisoning", "relay"]
+upstream = "https://github.com/fox-it/mitm6"
+licence = "GPL-2.0"
+arch = "x86_64"
+needs_root = true
+examples = [
+  "mitm6 -i eth0 -d {domain}",
+  "mitm6 -i eth0 -d {domain} --debug",
+  "mitm6 -i eth0 -d {domain} --relay {hostname}",
+]
+
+[[command]]
+name = "mitm6"
+type = "python-script"
+script = "files/mitm6/mitm6-8e75884ab7c690d422b7da759c2f6d5426d8ef46/mitm6/mitm6.py"
+
+[python]

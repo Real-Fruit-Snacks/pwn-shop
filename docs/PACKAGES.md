@@ -61,10 +61,12 @@ pwn-broker keeps a Hack The Box machine in order on Kali Linux, and its `tool in
 | `juicypotato` | 0.1 | upload | to upload: `JuicyPotato.exe` | GPL-3.0 |
 | `jwt-tool` | 2.3.0 | kali | `jwt_tool`, on `python-3.13` | GPL-3.0 |
 | `kerbrute` | 1.0.3 | kali | `kerbrute` | Apache-2.0 |
+| `krbrelayx` | 2026.10.23 | kali | `krbrelayx`, `addspn.py`, `dnstool.py`, `printerbug.py`, on `python-3.13` | MIT |
 | `lazagne` | 2.4.7 | upload | to upload: `LaZagne.exe` | LGPL-3.0 |
 | `ligolo-ng` | 0.9.2 | both | `ligolo-proxy` (needs root); to upload: `agent`, `agent.exe` | GPL-3.0 |
 | `localpotato` | 1.1 | upload | to upload: `LocalPotato.exe` | MIT |
 | `mimikatz` | 2.2.0-20220919 | upload | to upload: `mimikatz.exe`, `mimikatz32.exe` | CC-BY-4.0 |
+| `mitm6` | 0.3.0 | kali | `mitm6` (needs root), on `python-3.13` | GPL-2.0 |
 | `netexec` | 1.5.1 | kali | `nxc`, `netexec`, `nxcdb`, on `python-3.13` | BSD-2-Clause |
 | `packer` | 1.16.3 | kali | `packer` | BUSL-1.1 |
 | `peass-ng` | 2026.11.22 | upload | to upload: `linpeas.sh`, `winPEASx64.exe`, `winPEASany.exe`, `winPEAS.bat` | GPL-2.0-or-later with additional terms |
@@ -78,6 +80,7 @@ pwn-broker keeps a Hack The Box machine in order on Kali Linux, and its `tool in
 | `pypykatz` | 0.6.13 | kali | `pypykatz`, on `python-3.13` | MIT |
 | `python-3.13` | 3.13.18 | runtime | nothing on PATH; the Python that the Python tools run on | PSF-2.0 and others (see its `LICENSE`) |
 | `report` | 0.1.2 | kali | `pwn-report`, on `python-3.13` | MIT |
+| `responder` | 2026.06.10 | kali | `responder` (needs root), on `python-3.13` | GPL-3.0 |
 | `roguepotato` | 1.0 | upload | to upload: `RoguePotato.exe`, `RogueOxidResolver.exe` | GPL-3.0 |
 | `rubeus` | 2025.11.14 | upload | to upload: `Rubeus.exe` | BSD-3-Clause |
 | `runascs` | 1.5 | upload | to upload: `RunasCs.exe`, `RunasCs_net2.exe`, `Invoke-RunasCs.ps1` | GPL-3.0 |
@@ -109,7 +112,7 @@ The [guide](guide.md) has the package format, the runtime, `build.py` and CI. [C
 
 ## Source code
 
-Nineteen packages are under the GPL or the LGPL, which have whoever passes a program on say where its source is. pwn-shop hosts no source archives: each of those packages names the upstream commit its files were made from, the tag that names that commit when upstream has one, and upstream's own source archive for it. The same line is in the build's release notes and in its card, beside the zip. These are the sources of the current builds:
+Twenty-one packages are under the GPL or the LGPL, which have whoever passes a program on say where its source is. pwn-shop hosts no source archives: each of those packages names the upstream commit its files were made from, the tag that names that commit when upstream has one, and upstream's own source archive for it. The same line is in the build's release notes and in its card, beside the zip. These are the sources of the current builds:
 
 | Package | Tag | Commit | Source archive |
 |---|---|---|---|
@@ -117,11 +120,14 @@ Nineteen packages are under the GPL or the LGPL, which have whoever passes a pro
 | `azurehound` | `v3.1.6` | `bebffccae147d6c5ba76289a15742861bbbf2a7f` | <https://github.com/SpecterOps/AzureHound/archive/refs/tags/v3.1.6.tar.gz> |
 | `juicypotato` | `v0.1` | `8a8c9d7bf0e06f50dfd2b9dc29f4c1e268c3213b` | <https://github.com/ohpe/juicy-potato/archive/refs/tags/v0.1.tar.gz> |
 | `jwt-tool` | `v2.3.0` | `3bc7407cf2222d6a821dcc19c776e5a1b1cb9a9b` | <https://github.com/ticarpi/jwt_tool/archive/refs/tags/v2.3.0.tar.gz> |
+| `krbrelayx` | none | `dd2294331affb46e1dfb5bd761b59fcfec8d5714` | <https://github.com/dirkjanm/krbrelayx/archive/dd2294331affb46e1dfb5bd761b59fcfec8d5714.zip> |
 | `lazagne` | `v2.4.7` | `a678a971c06710b0041ee5ff8488ccef9c7ce3ed` | <https://github.com/AlessandroZ/LaZagne/archive/refs/tags/v2.4.7.tar.gz> |
 | `ligolo-ng` | `v0.9.2` | `e543732f4be6dc899096ae322ae620bf010bfbfc` | <https://github.com/nicocha30/ligolo-ng/archive/refs/tags/v0.9.2.tar.gz> |
+| `mitm6` | `v0.3.0` | `8e75884ab7c690d422b7da759c2f6d5426d8ef46` | <https://github.com/fox-it/mitm6/archive/refs/tags/v0.3.0.tar.gz> |
 | `peass-ng` | `20261122-25957cb1` | `9b04c047c407c82b37f1f693394b2957842161fb` | <https://github.com/peass-ng/PEASS-ng/archive/refs/tags/20261122-25957cb1.tar.gz> |
 | `penelope` | `v0.21.0` | `9b1cb3c86885dc45291f8475092b70041b4e14da` | <https://github.com/brightio/penelope/archive/refs/tags/v0.21.0.tar.gz> |
 | `pspy` | `v1.2.1` | `f9e6a1590a4312b9faa093d8dc84e19567977a6d` | <https://github.com/DominicBreuker/pspy/archive/refs/tags/v1.2.1.tar.gz> |
+| `responder` | none | `424fbe53d6a61824e3c7685fe5f69668721b821e` | <https://github.com/lgandx/Responder/archive/424fbe53d6a61824e3c7685fe5f69668721b821e.zip> |
 | `roguepotato` | `1.0` | `d6156c309107de4cb72747e2fa84ca77a9fb5808` | <https://github.com/antonioCoco/RoguePotato/archive/refs/tags/1.0.tar.gz> |
 | `runascs` | `v1.5` | `a1e47b55952fadd46bf097be74a6efbcbe846c2b` | <https://github.com/antonioCoco/RunasCs/archive/refs/tags/v1.5.tar.gz> |
 | `sharphound` | `v2.18.0` | `d82326c2a0ac068a87718c7ad7f214a4f0969c53` | <https://github.com/SpecterOps/SharpHound/archive/refs/tags/v2.18.0.tar.gz> |
@@ -134,7 +140,7 @@ Nineteen packages are under the GPL or the LGPL, which have whoever passes a pro
 | `trufflehog` | `v3.100.2` | `1b6c76a75e7c73c7b84fab503cc15fe4d3b1a821` | <https://github.com/trufflesecurity/trufflehog/archive/refs/tags/v3.100.2.tar.gz> |
 
 
-`autorecon` and `targetedkerberoast` have no upstream releases and are pinned to a commit. `penelope` and `sshuttle` are wheels from PyPI whose files are byte for byte the ones at the tag. The first build of each that names its source is `autorecon` 2026.11.03 build 2, `runascs` 1.5 build 3, `shell-tunnel` 1.4.2 build 3, `sliver` 1.7.9 build 1, `targetedkerberoast` 2024.12.16 build 4, and build 2 of the other eleven; the builds published before those have no such line, and were made from the same upstream files. The [guide](guide.md#source-code) has the rule and where the line is written.
+`autorecon`, `krbrelayx`, `responder` and `targetedkerberoast` have no upstream releases and are pinned to a commit. `penelope` and `sshuttle` are wheels from PyPI whose files are byte for byte the ones at the tag. The first build of each that names its source is `autorecon` 2026.11.03 build 2, `runascs` 1.5 build 3, `shell-tunnel` 1.4.2 build 3, `sliver` 1.7.9 build 1, `targetedkerberoast` 2024.12.16 build 4, and build 2 of the other eleven; `krbrelayx`, `mitm6` and `responder` name their source from build 1. The builds published before those have no such line, and were made from the same upstream files. The [guide](guide.md#source-code) has the rule and where the line is written.
 
 ## Tested on
 
@@ -156,6 +162,7 @@ Nineteen packages are under the GPL or the LGPL, which have whoever passes a pro
 [docs/tested.md](tested.md) is the full record: counts, runs, commits and dates, and what has not been run.
 
 - All nine new native packages and `playbooks` 2026.12.18 built and passed `build.py check`; the final ten-package set was installed and help-tested in Kali under WSL with networking isolated. All nine native packages rebuilt byte for byte.
+- `responder`, `mitm6` and `krbrelayx` were dependency-locked, built and passed `build.py check`; all three were installed and help-tested with the published Python runtime in Kali under WSL with networking isolated. No target operation was performed.
 
 ## Known issues
 
@@ -169,6 +176,7 @@ Nineteen packages are under the GPL or the LGPL, which have whoever passes a pro
 - `ad-sweep` 0.1.0 build 2 declares NetExec as an ordinary dependency: `tool install ad-sweep` installs NetExec and its runtime automatically with pwn-broker 0.1.14 or later. Its package check starts `ad-sweep --help`, which proves installation and startup, not NetExec command-line compatibility or a domain scan.
 - `cred-spray` 1.0.0 build 2 bundles its Python code and dependencies and declares Nmap, NetExec, FreeRDP, ipmitool and Ruby evil-winrm as optional backends. A minimal install selects none; `tool install cred-spray --full` selects all five. Missing apt-backed providers are shown in a plan and installed only after confirmation; NetExec comes from pwn-shop. NetExec enables `--nxc`, WMI and automatic domain discovery. The package check only starts `cred-spray --help`; it does not install apt backends, scan or authenticate.
 - `autorecon` bundles its Python code and dependencies, but its scans call nmap and other Kali system tools. Install those base tools separately; the package check starts the CLI but does not run a scan.
+- `responder` and `mitm6` use the hash-pinned `netifaces-plus` wheel for the compatible `netifaces` module because upstream `netifaces` has no CPython 3.13 Linux wheel. Their checks, and those for `krbrelayx`, cover installation and command startup only, not live poisoning, relay or coercion.
 - `evil-winrm-py` is not a drop-in replacement for Ruby Evil-WinRM: it uses `--ssl` rather than `-S` and has no `-s` or `-e` directory options. Its Kerberos extra is not bundled because `gssapi` has no compatible Python 3.13 Linux wheel and needs a native build. Kali's Ruby `evil-winrm` remains separate.
 - `penelope` 0.21.0 fixes the session-archive path traversal, and `--oscp-safe` disables Meterpreter, Traitor and ngrok, but this release still starts its local MCP socket unconditionally. It is therefore a general lab/CTF package, not an OSCP-approved profile; use Kali's nc, ncat or socat for the basic OSCP shell workflow.
 - `shell-tunnel` lets in any user who gives its published default password, and in listening mode it serves on every interface. Start the handler with `-N`, as the example has done since build 2: it then denies shell, exec, SFTP and local forwards, and still grants the reverse forward a callback needs. Build 1's examples left `-N` out and gave the target as `host:port`, which is read as a host name on the default port.

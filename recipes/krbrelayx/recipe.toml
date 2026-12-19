@@ -1,0 +1,14 @@
+# Upstream has no releases: the version is the date of the pinned commit.
+version = "2026.10.23"
+build = 1
+
+[[source]]
+url = "https://github.com/dirkjanm/krbrelayx/archive/dd2294331affb46e1dfb5bd761b59fcfec8d5714.zip"
+size = 54317
+sha256 = "9262d19cacaf85ca7d6ce3bc0d45b46ee96ee4fe95a427e73d01b993f1dd9f9f"
+unpack = true
+to = "files/krbrelayx"
+
+[source_code]
+commit = "dd2294331affb46e1dfb5bd761b59fcfec8d5714"
+url = "https://github.com/dirkjanm/krbrelayx/archive/dd2294331affb46e1dfb5bd761b59fcfec8d5714.zip"

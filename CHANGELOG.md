@@ -123,3 +123,4 @@ Changed on 2026-12-19:
 - `sharpsccm`, `azurehound` and `trufflehog` carry `[source_code]` with their exact upstream tag, full release commit and source archive. `terraform` and `packer` carry the upstream Business Source License 1.1 text.
 
 - `playbooks` moves to 2026.12.18: 166 playbooks from pwn-playbooks v2026.12.18, adding 23 playbooks.
+- Three more build-1 packages for advanced operations: `responder` 2026.06.10, `mitm6` 0.3.0 and `krbrelayx` 2026.10.23, with every dependency hash-locked for the `python-3.13` runtime. The catalog has 54 recipes. `krbrelayx` includes its relay, ADIDNS, SPN and printer-coercion commands. `responder` and `mitm6` use the hash-pinned `netifaces-plus` wheel, which supplies the compatible `netifaces` module on CPython 3.13; their source trees and all three tools' GPL or MIT source attributions remain pinned.

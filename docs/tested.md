@@ -1,6 +1,6 @@
 # What has been tested
 
-Everything the packages, `build.py` and `fetch.sh` have been run on, with the counts, runs, commits and dates, and what has not been run. [PACKAGES.md](PACKAGES.md#tested-on) has the short list. This record is updated by hand after each CI run; it is as of 2026-11-27.
+Everything the packages, `build.py` and `fetch.sh` have been run on, with the counts, runs, commits and dates, and what has not been run. [PACKAGES.md](PACKAGES.md#tested-on) has the short list. This record is updated by hand after each CI run; it is as of 2026-12-19.
 
 ## Unit tests
 
@@ -183,6 +183,7 @@ Everything the packages, `build.py` and `fetch.sh` have been run on, with the co
 - The complete shop unit suite passed: 1673 passed, 22 skipped, warnings treated as errors.
 - All nine new native packages and `playbooks` 2026.12.18 built and passed `build.py check`; all nine native packages rebuilt byte for byte.
 - The final ten-package set was installed and help-tested in Kali under WSL with an isolated network namespace: `azurehound`, `donut`, `gitleaks`, `gophish`, `packer`, `pulumi`, `sharpsccm`, `terraform`, `trufflehog` and `playbooks` (166 playbooks). GoPhish started through its source-pinned launcher with the full upstream distribution. No target operation was performed.
+- `responder` 2026.06.10 build 1, `mitm6` 0.3.0 build 1 and `krbrelayx` 2026.10.23 build 1 were locked with uv 0.12.5, built and passed `build.py check`. The three packages and the published `python-3.13` runtime then passed installation and help checks in Kali under WSL with networking isolated, using a Linux-native temporary filesystem for the runtime's case-sensitive links. All four krbrelayx commands started. No poisoning, relay, coercion or other target operation was performed.
 
 ## Known limits
 
@@ -202,4 +203,5 @@ Everything the packages, `build.py` and `fetch.sh` have been run on, with the co
 - Evil-WinRM-Py has no Ruby Evil-WinRM `-S`, `-s` or `-e` compatibility and no bundled Kerberos extra. Its native `gssapi` dependency has no suitable Python 3.13 Linux wheel. Kali's Ruby client remains a separate system tool.
 - Penelope 0.21.0 starts a local MCP socket even with `--oscp-safe`. It is packaged for general lab/CTF use, not represented as an OSCP-safe profile.
 - PrintSpoofer, SharpEfsPotato, SweetPotato, Hot Potato and SharpGPOAbuse have no redistribution licence. Microsoft's Sysinternals terms prohibit publishing AccessChk for others to copy. They are deliberately absent from the redistributed catalog.
+- `responder` and `mitm6` use the hash-pinned `netifaces-plus` wheel for the compatible `netifaces` module because upstream `netifaces` has no CPython 3.13 Linux wheel. Their checks, and those for `krbrelayx`, cover installation and command startup only, not live poisoning, relay or coercion.
 - When the index changes, `index.toml` is briefly missing from the `index` release while the new one is uploaded. CI skips the upload when nothing changed. `fetch.sh` fails cleanly if it runs in that gap; run it again.
