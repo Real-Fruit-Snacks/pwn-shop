@@ -121,7 +121,7 @@
 </section>
 <div class="wrap stack" id="overview" tabindex="-1">
 <section class="card first" aria-labelledby="overview-title">
-    <p class="runhead"><b>pwn-shop · 59 packages</b><span>x86_64 · glibc · pwn-broker 0.1.14+</span><span>MIT</span></p>
+    <p class="runhead"><b>pwn-shop · 62 packages</b><span>x86_64 · glibc · pwn-broker 0.1.14+</span><span>MIT</span></p>
     <div class="hero">
         <div>
             <h2 class="lead" id="overview-title">How the catalog works</h2>
@@ -260,6 +260,7 @@
             <tr><td><code>gitleaks</code></td><td>8.30.1</td><td><span>both</span></td><td>`gitleaks`; to upload: `gitleaks.exe`</td><td>MIT</td></tr>
             <tr><td><code>godpotato</code></td><td>1.20</td><td><span>upload</span></td><td>to upload: <code>GodPotato-NET4.exe</code>, <code>GodPotato-NET35.exe</code></td><td>Apache-2.0</td></tr>
             <tr><td><code>gophish</code></td><td>0.12.1</td><td><span>kali</span></td><td>`gophish`</td><td>MIT</td></tr>
+            <tr><td><code>graphspy</code></td><td>2026.11.29</td><td><span>kali</span></td><td><code>graphspy</code>, on <code>python-3.13</code></td><td>BSD-3-Clause</td></tr>
             <tr><td><code>hash-bait</code></td><td>1.0.1</td><td><span>kali</span></td><td><code>hash-bait</code></td><td>MIT</td></tr>
             <tr><td><code>impacket</code></td><td>0.13.1</td><td><span>kali</span></td><td>the <code>impacket-*</code> commands and <code>ldapdomaindump</code>, on <code>python-3.13</code></td><td>Apache-2.0 with additional notices</td></tr>
             <tr><td><code>juicypotato</code></td><td>0.1</td><td><span>upload</span></td><td>to upload: <code>JuicyPotato.exe</code></td><td>GPL-3.0</td></tr>
@@ -287,6 +288,7 @@
             <tr><td><code>pywhisker</code></td><td>1.0.0</td><td><span>kali</span></td><td><code>pywhisker</code>, on <code>python-3.13</code></td><td>GPL-3.0</td></tr>
             <tr><td><code>report</code></td><td>0.1.2</td><td><span>kali</span></td><td><code>pwn-report</code>, on <code>python-3.13</code></td><td>MIT</td></tr>
             <tr><td><code>responder</code></td><td>2026.06.10</td><td><span>kali</span></td><td><code>responder</code> (needs root), on <code>python-3.13</code></td><td>GPL-3.0</td></tr>
+            <tr><td><code>roadtools</code></td><td>2026.12.18</td><td><span>kali</span></td><td><code>roadrecon</code>, <code>roadrecon-gui</code>, <code>roadtx</code>, on <code>python-3.13</code></td><td>MIT</td></tr>
             <tr><td><code>roguepotato</code></td><td>1.0</td><td><span>upload</span></td><td>to upload: <code>RoguePotato.exe</code>, <code>RogueOxidResolver.exe</code></td><td>GPL-3.0</td></tr>
             <tr><td><code>rubeus</code></td><td>2025.11.14</td><td><span>upload</span></td><td>to upload: <code>Rubeus.exe</code></td><td>BSD-3-Clause</td></tr>
             <tr><td><code>runascs</code></td><td>1.5</td><td><span>upload</span></td><td>to upload: <code>RunasCs.exe</code>, <code>RunasCs_net2.exe</code>, <code>Invoke-RunasCs.ps1</code></td><td>GPL-3.0</td></tr>
@@ -300,6 +302,7 @@
             <tr><td><code>sshuttle</code></td><td>2.0.0</td><td><span>kali</span></td><td><code>sshuttle</code>, on <code>python-3.13</code></td><td>LGPL-2.1-or-later</td></tr>
             <tr><td><code>targetedkerberoast</code></td><td>2024.12.16</td><td><span>kali</span></td><td><code>targetedKerberoast</code>, on <code>python-3.13</code></td><td>GPL-3.0</td></tr>
             <tr><td><code>terraform</code></td><td>1.17.3</td><td><span>kali</span></td><td>`terraform`</td><td>BUSL-1.1</td></tr>
+            <tr><td><code>tokentacticsv2</code></td><td>2026.09.13</td><td><span>upload</span></td><td>complete PowerShell source archive</td><td>BSD-3-Clause</td></tr>
             <tr><td><code>trufflehog</code></td><td>3.100.2</td><td><span>both</span></td><td>`trufflehog`; to upload: `trufflehog.exe`</td><td>GPL-3.0</td></tr>
         </tbody>
     </table>
@@ -345,6 +348,7 @@
         <li><code>evilginx</code> 1.1.0 is not packaged: its Python 2-only source and legacy OpenResty 1.11.2.2/<code>certbot-auto</code> stack are not supported on the Python 3.13 runtime.</li>
         <li><code>bofhound</code> uses CPython 3.13-compatible overrides for MarkupSafe, CFFI, cryptography and pyOpenSSL; its source-built wheel metadata is updated to match. Its check starts the CLI but runs no LDAP conversion or target operation.</li>
         <li><code>pkinit-tools</code> builds the pinned <code>oscrypto</code> commit that accepts multi-digit OpenSSL versions; the PyPI release's version regex rejected Ubuntu's OpenSSL 3.0.13. Its checks start all three commands but request no Kerberos tickets.</li>
+        <li><code>roadtools</code> and <code>graphspy</code> use official PyPI wheels. Their checks start the commands but run no Graph or tenant operation and do not open a browser session. <code>tokentacticsv2</code> is a complete PowerShell source archive and was not executed.</li>
         <li><code>responder</code> and <code>mitm6</code> use the hash-pinned <code>netifaces-plus</code> wheel for the compatible <code>netifaces</code> module because upstream <code>netifaces</code> has no CPython 3.13 Linux wheel. Their checks, and those for <code>krbrelayx</code>, cover installation and command startup only, not live poisoning, relay or coercion.</li>
         <li><code>evil-winrm-py</code> is not a drop-in for Ruby Evil-WinRM: it takes <code>--ssl</code> for <code>-S</code>, has no <code>-s</code> or <code>-e</code>, and its Kerberos extra is not bundled. Kali's Ruby <code>evil-winrm</code> remains separate.</li>
         <li><code>penelope</code> 0.21.0 starts a local MCP socket even with <code>--oscp-safe</code>. It is packaged for lab and CTF use, not as an OSCP-safe shell handler; use Kali's <code>nc</code>, <code>ncat</code> or <code>socat</code> for that.</li>

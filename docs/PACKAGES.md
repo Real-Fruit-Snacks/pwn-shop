@@ -58,6 +58,7 @@ pwn-broker keeps a Hack The Box machine in order on Kali Linux, and its `tool in
 | `gitleaks` | 8.30.1 | both | `gitleaks`; to upload: `gitleaks.exe` | MIT |
 | `godpotato` | 1.20 | upload | to upload: `GodPotato-NET4.exe`, `GodPotato-NET35.exe` | Apache-2.0 |
 | `gophish` | 0.12.1 | kali | `gophish` | MIT |
+| `graphspy` | 2026.11.29 | kali | `graphspy`, on `python-3.13` | BSD-3-Clause |
 | `hash-bait` | 1.0.1 | kali | `hash-bait` | MIT |
 | `impacket` | 0.13.1 | kali | the `impacket-*` commands and `ldapdomaindump`, on `python-3.13` | Apache-2.0 with additional notices |
 | `juicypotato` | 0.1 | upload | to upload: `JuicyPotato.exe` | GPL-3.0 |
@@ -85,6 +86,7 @@ pwn-broker keeps a Hack The Box machine in order on Kali Linux, and its `tool in
 | `pywhisker` | 1.0.0 | kali | `pywhisker`, on `python-3.13` | GPL-3.0 |
 | `report` | 0.1.2 | kali | `pwn-report`, on `python-3.13` | MIT |
 | `responder` | 2026.06.10 | kali | `responder` (needs root), on `python-3.13` | GPL-3.0 |
+| `roadtools` | 2026.12.18 | kali | `roadrecon`, `roadrecon-gui`, `roadtx`, on `python-3.13` | MIT |
 | `roguepotato` | 1.0 | upload | to upload: `RoguePotato.exe`, `RogueOxidResolver.exe` | GPL-3.0 |
 | `rubeus` | 2025.11.14 | upload | to upload: `Rubeus.exe` | BSD-3-Clause |
 | `runascs` | 1.5 | upload | to upload: `RunasCs.exe`, `RunasCs_net2.exe`, `Invoke-RunasCs.ps1` | GPL-3.0 |
@@ -98,6 +100,7 @@ pwn-broker keeps a Hack The Box machine in order on Kali Linux, and its `tool in
 | `sshuttle` | 2.0.0 | kali | `sshuttle`, on `python-3.13` | LGPL-2.1-or-later |
 | `targetedkerberoast` | 2024.12.16 | kali | `targetedKerberoast`, on `python-3.13` | GPL-3.0 |
 | `terraform` | 1.17.3 | kali | `terraform` | BUSL-1.1 |
+| `tokentacticsv2` | 2026.09.13 | upload | complete PowerShell source archive | BSD-3-Clause |
 | `trufflehog` | 3.100.2 | both | `trufflehog`; to upload: `trufflehog.exe` | GPL-3.0 |
 
 
@@ -173,6 +176,7 @@ Twenty-four packages are under the GPL or the LGPL, which have whoever passes a 
 - `responder`, `mitm6` and `krbrelayx` were dependency-locked, built and passed `build.py check`; all three were installed and help-tested with the published Python runtime in Kali under WSL with networking isolated. No target operation was performed.
 - `ansible` and `sccmhunter` were dependency-locked, built and passed `build.py check`; all nine Ansible commands and sccmhunter started in offline Kali. No playbook, managed host or SCCM target was run.
 - `pywhisker`, `pkinit-tools` and `bofhound` were dependency-locked, built and passed `build.py check`; all three tools and all three PKINITtools commands started in offline Kali. No Kerberos, LDAP or other target operation was performed.
+- `roadtools` and `graphspy` were dependency-locked from official PyPI wheels; all three roadtools commands and GraphSpy started in offline Kali. TokenTacticsV2's complete PowerShell source archive was verified after offline installation. No Graph, tenant or PowerShell operation was run.
 
 ## Known issues
 
@@ -190,6 +194,7 @@ Twenty-four packages are under the GPL or the LGPL, which have whoever passes a 
 - `evilginx` 1.1.0 is not packaged: its Python 2-only source and legacy OpenResty 1.11.2.2/`certbot-auto` stack are not supported on the Python 3.13 runtime.
 - `bofhound` uses CPython 3.13-compatible overrides for MarkupSafe, CFFI, cryptography and pyOpenSSL; its source-built wheel metadata is updated to match. Its check starts the CLI but runs no LDAP conversion or target operation.
 - `pkinit-tools` builds the pinned `oscrypto` commit that accepts multi-digit OpenSSL versions; the PyPI release's version regex rejected Ubuntu's OpenSSL 3.0.13. Its checks start all three commands but request no Kerberos tickets.
+- `roadtools` and `graphspy` use official PyPI wheels. Their checks start the commands but run no Graph or tenant operation and do not open a browser session. `tokentacticsv2` is a complete PowerShell source archive and was not executed.
 - `responder` and `mitm6` use the hash-pinned `netifaces-plus` wheel for the compatible `netifaces` module because upstream `netifaces` has no CPython 3.13 Linux wheel. Their checks, and those for `krbrelayx`, cover installation and command startup only, not live poisoning, relay or coercion.
 - `evil-winrm-py` is not a drop-in replacement for Ruby Evil-WinRM: it uses `--ssl` rather than `-S` and has no `-s` or `-e` directory options. Its Kerberos extra is not bundled because `gssapi` has no compatible Python 3.13 Linux wheel and needs a native build. Kali's Ruby `evil-winrm` remains separate.
 - `penelope` 0.21.0 fixes the session-archive path traversal, and `--oscp-safe` disables Meterpreter, Traitor and ngrok, but this release still starts its local MCP socket unconditionally. It is therefore a general lab/CTF package, not an OSCP-approved profile; use Kali's nc, ncat or socat for the basic OSCP shell workflow.
