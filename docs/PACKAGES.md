@@ -42,6 +42,7 @@ pwn-broker keeps a Hack The Box machine in order on Kali Linux, and its `tool in
 |---|---|---|---|---|
 | `ad-sweep` | 0.1.0 | kali | `ad-sweep`; build 2 installs NetExec and its runtime automatically | MIT |
 | `autorecon` | 2026.11.03 | kali | `autorecon`, on `python-3.13` | GPL-3.0 |
+| `azurehound` | 3.1.6 | upload | to upload: `AzureHound.exe` | GPL-3.0 |
 | `bloodhound-ce` | 1.9.1 | kali | `bloodhound-ce-python`, on `python-3.13` | MIT |
 | `bloodyad` | 2.5.7 | kali | `bloodyAD`, `bloodyad`, on `python-3.13` | MIT |
 | `cdk` | 1.5.6 | upload | to upload: `cdk`, `cdk_thin` | Apache-2.0 |
@@ -49,9 +50,12 @@ pwn-broker keeps a Hack The Box machine in order on Kali Linux, and its `tool in
 | `chisel` | 1.12.0 | both | `chisel`; to upload: `chisel`, `chisel.exe` | MIT |
 | `coercedpotato` | 2026.07.30 | upload | to upload: `CoercedPotato_x64.exe`, `CoercedPotato_x86.exe` | MIT |
 | `cred-spray` | 1.0.0 | kali | `cred-spray`, on `python-3.13`; minimal by default, `--full` for declared backends | MIT |
+| `donut` | 1.1 | both | `donut`; to upload: `donut.exe` | BSD-3-Clause |
 | `evil-winrm-py` | 1.7.0 | kali | `evil-winrm-py`, `ewp`, on `python-3.13` | MIT |
 | `git-dumper` | 1.0.9 | kali | `git-dumper`, on `python-3.13` | MIT |
+| `gitleaks` | 8.30.1 | both | `gitleaks`; to upload: `gitleaks.exe` | MIT |
 | `godpotato` | 1.20 | upload | to upload: `GodPotato-NET4.exe`, `GodPotato-NET35.exe` | Apache-2.0 |
+| `gophish` | 0.12.1 | kali | `gophish` | MIT |
 | `hash-bait` | 1.0.1 | kali | `hash-bait` | MIT |
 | `impacket` | 0.13.1 | kali | the `impacket-*` commands and `ldapdomaindump`, on `python-3.13` | Apache-2.0 with additional notices |
 | `juicypotato` | 0.1 | upload | to upload: `JuicyPotato.exe` | GPL-3.0 |
@@ -62,13 +66,15 @@ pwn-broker keeps a Hack The Box machine in order on Kali Linux, and its `tool in
 | `localpotato` | 1.1 | upload | to upload: `LocalPotato.exe` | MIT |
 | `mimikatz` | 2.2.0-20220919 | upload | to upload: `mimikatz.exe`, `mimikatz32.exe` | CC-BY-4.0 |
 | `netexec` | 1.5.1 | kali | `nxc`, `netexec`, `nxcdb`, on `python-3.13` | BSD-2-Clause |
+| `packer` | 1.16.3 | kali | `packer` | BUSL-1.1 |
 | `peass-ng` | 2026.11.22 | upload | to upload: `linpeas.sh`, `winPEASx64.exe`, `winPEASany.exe`, `winPEAS.bat` | GPL-2.0-or-later with additional terms |
 | `penelope` | 0.21.0 | kali | `penelope`, on `python-3.13` | GPL-3.0-or-later |
-| `playbooks` | 2026.12.04 | notes | playbooks to read into the note window with `:Pb <name>` | CC-BY-4.0 |
+| `playbooks` | 2026.12.18 | notes | playbooks to read into the note window with `:Pb <name>` | CC-BY-4.0 |
 | `plink` | 0.85 | upload | to upload: `plink.exe`, `plink32.exe` | MIT |
 | `powerview` | 2020.08.17 | upload | to upload: `PowerView.ps1` | BSD-3-Clause |
 | `privesccheck` | 2026.10.28-1 | upload | to upload: `PrivescCheck.ps1` | BSD-3-Clause |
 | `pspy` | 1.2.1 | upload | to upload: `pspy64`, `pspy32`, `pspy64s`, `pspy32s` | GPL-3.0 |
+| `pulumi` | 3.281.0 | kali | `pulumi` | Apache-2.0 |
 | `pypykatz` | 0.6.13 | kali | `pypykatz`, on `python-3.13` | MIT |
 | `python-3.13` | 3.13.18 | runtime | nothing on PATH; the Python that the Python tools run on | PSF-2.0 and others (see its `LICENSE`) |
 | `report` | 0.1.2 | kali | `pwn-report`, on `python-3.13` | MIT |
@@ -77,11 +83,15 @@ pwn-broker keeps a Hack The Box machine in order on Kali Linux, and its `tool in
 | `runascs` | 1.5 | upload | to upload: `RunasCs.exe`, `RunasCs_net2.exe`, `Invoke-RunasCs.ps1` | GPL-3.0 |
 | `rusthound-ce` | 2.5.52 | kali | `rusthound-ce` | MIT |
 | `sharphound` | 2.18.0 | upload | to upload: `SharpHound.exe` | GPL-3.0 |
+| `sharpsccm` | 2.0.14 | upload | to upload: `SharpSCCM.exe` | GPL-3.0 |
 | `shell-tunnel` | 1.4.2 | both | `shell-tunnel`; to upload: `shell-tunnel`, `shell-tunnel.exe` | GPL-3.0 |
 | `sliver` | 1.7.9 | kali | `sliver-server`, `sliver-client` | GPL-3.0 |
 | `snaffler` | 1.0.244 | upload | to upload: `Snaffler.exe` | GPL-3.0 |
 | `sshuttle` | 2.0.0 | kali | `sshuttle`, on `python-3.13` | LGPL-2.1-or-later |
 | `targetedkerberoast` | 2024.12.16 | kali | `targetedKerberoast`, on `python-3.13` | GPL-3.0 |
+| `terraform` | 1.17.3 | kali | `terraform` | BUSL-1.1 |
+| `trufflehog` | 3.100.2 | both | `trufflehog`; to upload: `trufflehog.exe` | GPL-3.0 |
+
 
 Kind `kali` puts a command on the machine, `upload` puts files in a folder to carry to the target, and `both` does both. A `runtime` is never installed on its own: it comes and goes with the tools that require it. A `notes` package puts nothing on PATH and nothing to upload: it is files to read in pwn-broker's note window. The published index is schema 4, so it needs pwn-broker 0.1.14 or later; an older pwn-broker refuses it and says to upgrade. `playbooks` packages each release of [pwn-playbooks](https://github.com/Real-Fruit-Snacks/pwn-playbooks), and `report` each release of [pwn-report](https://github.com/Real-Fruit-Snacks/pwn-report), which turns a box's finished or exported archive into a private report folder.
 
@@ -99,11 +109,12 @@ The [guide](guide.md) has the package format, the runtime, `build.py` and CI. [C
 
 ## Source code
 
-Sixteen packages are under the GPL or the LGPL, which have whoever passes a program on say where its source is. pwn-shop hosts no source archives: each of those packages names the upstream commit its files were made from, the tag that names that commit when upstream has one, and upstream's own source archive for it. The same line is in the build's release notes and in its card, beside the zip. These are the sources of the current builds:
+Nineteen packages are under the GPL or the LGPL, which have whoever passes a program on say where its source is. pwn-shop hosts no source archives: each of those packages names the upstream commit its files were made from, the tag that names that commit when upstream has one, and upstream's own source archive for it. The same line is in the build's release notes and in its card, beside the zip. These are the sources of the current builds:
 
 | Package | Tag | Commit | Source archive |
 |---|---|---|---|
 | `autorecon` | none | `bf40763dcc58f547680645616b1ee4155baf2e7a` | <https://github.com/Tib3rius/AutoRecon/archive/bf40763dcc58f547680645616b1ee4155baf2e7a.zip> |
+| `azurehound` | `v3.1.6` | `bebffccae147d6c5ba76289a15742861bbbf2a7f` | <https://github.com/SpecterOps/AzureHound/archive/refs/tags/v3.1.6.tar.gz> |
 | `juicypotato` | `v0.1` | `8a8c9d7bf0e06f50dfd2b9dc29f4c1e268c3213b` | <https://github.com/ohpe/juicy-potato/archive/refs/tags/v0.1.tar.gz> |
 | `jwt-tool` | `v2.3.0` | `3bc7407cf2222d6a821dcc19c776e5a1b1cb9a9b` | <https://github.com/ticarpi/jwt_tool/archive/refs/tags/v2.3.0.tar.gz> |
 | `lazagne` | `v2.4.7` | `a678a971c06710b0041ee5ff8488ccef9c7ce3ed` | <https://github.com/AlessandroZ/LaZagne/archive/refs/tags/v2.4.7.tar.gz> |
@@ -114,11 +125,14 @@ Sixteen packages are under the GPL or the LGPL, which have whoever passes a prog
 | `roguepotato` | `1.0` | `d6156c309107de4cb72747e2fa84ca77a9fb5808` | <https://github.com/antonioCoco/RoguePotato/archive/refs/tags/1.0.tar.gz> |
 | `runascs` | `v1.5` | `a1e47b55952fadd46bf097be74a6efbcbe846c2b` | <https://github.com/antonioCoco/RunasCs/archive/refs/tags/v1.5.tar.gz> |
 | `sharphound` | `v2.18.0` | `d82326c2a0ac068a87718c7ad7f214a4f0969c53` | <https://github.com/SpecterOps/SharpHound/archive/refs/tags/v2.18.0.tar.gz> |
+| `sharpsccm` | `v2.0.14` | `d985c6931ee4901091ee98a7c1d80faf1b3d88a2` | <https://github.com/Mayyhem/SharpSCCM/archive/refs/tags/v2.0.14.tar.gz> |
 | `shell-tunnel` | `v1.4.2` | `d60e29c9d62ecab34bf4fa00f189b910873b529d` | <https://github.com/Real-Fruit-Snacks/shell-tunnel/archive/refs/tags/v1.4.2.tar.gz> |
 | `sliver` | `v1.7.9` | `6cf3ad78bdc6eed799186194e6f4e6fd662dcd8c` | <https://github.com/BishopFox/sliver/archive/refs/tags/v1.7.9.tar.gz> |
 | `snaffler` | `1.0.244` | `50ed78372b2cdf6df5a61cfdf6fd49c0d575331f` | <https://github.com/SnaffCon/Snaffler/archive/refs/tags/1.0.244.tar.gz> |
 | `sshuttle` | `v2.0.0` | `a25c6862ba6b51569105e3108a9caa224521f0cb` | <https://github.com/sshuttle/sshuttle/archive/refs/tags/v2.0.0.tar.gz> |
 | `targetedkerberoast` | none | `ebed0790002dfae503eb5e5525a0630f131fa117` | <https://github.com/ShutdownRepo/targetedKerberoast/archive/ebed0790002dfae503eb5e5525a0630f131fa117.tar.gz> |
+| `trufflehog` | `v3.100.2` | `1b6c76a75e7c73c7b84fab503cc15fe4d3b1a821` | <https://github.com/trufflesecurity/trufflehog/archive/refs/tags/v3.100.2.tar.gz> |
+
 
 `autorecon` and `targetedkerberoast` have no upstream releases and are pinned to a commit. `penelope` and `sshuttle` are wheels from PyPI whose files are byte for byte the ones at the tag. The first build of each that names its source is `autorecon` 2026.11.03 build 2, `runascs` 1.5 build 3, `shell-tunnel` 1.4.2 build 3, `sliver` 1.7.9 build 1, `targetedkerberoast` 2024.12.16 build 4, and build 2 of the other eleven; the builds published before those have no such line, and were made from the same upstream files. The [guide](guide.md#source-code) has the rule and where the line is written.
 

@@ -1,0 +1,16 @@
+version = "1.1"
+build = 1
+
+[[source]]
+url = "https://github.com/TheWover/Donut/releases/download/v1.1/donut_v1.1.tar.gz"
+size = 178963
+sha256 = "033132caee328c6d53cf6074719bfa326d88044484cc8bcbce0eaeeb73dd6494"
+member = "donut"
+to = "files/donut"
+
+[[source]]
+url = "https://github.com/TheWover/Donut/releases/download/v1.1/donut_v1.1.zip"
+size = 337169
+sha256 = "6bb3a6fab8c37f5009c6e32310730650ec422f4386d296772c7780dc6f1609e9"
+member = "donut.exe"
+to = "files/donut.exe"

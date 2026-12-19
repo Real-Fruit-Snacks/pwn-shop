@@ -1,0 +1,22 @@
+schema = 1
+kind = "both"
+description = "Secret discovery"
+tags = [
+  "gitleaks",
+]
+upstream = "https://github.com/gitleaks/gitleaks"
+licence = "MIT"
+arch = "x86_64"
+examples = [
+  "gitleaks dir /path/to/authorized-checkout",
+  "gitleaks git /path/to/authorized-checkout",
+]
+
+[[command]]
+name = "gitleaks"
+type = "binary"
+path = "files/gitleaks"
+
+[[upload]]
+path = "files/gitleaks.exe"
+as = "gitleaks.exe"

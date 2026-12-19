@@ -1,0 +1,13 @@
+version = "2.0.14"
+build = 1
+
+[[source]]
+url = "https://github.com/Mayyhem/SharpSCCM/releases/download/v2.0.14/SharpSCCM.exe"
+size = 1131008
+sha256 = "97a048bcb55c0108c68f87fcb71396fcee936008757a9573e4aecdba0391f26e"
+to = "files/SharpSCCM.exe"
+
+[source_code]
+tag = "v2.0.14"
+commit = "d985c6931ee4901091ee98a7c1d80faf1b3d88a2"
+url = "https://github.com/Mayyhem/SharpSCCM/archive/refs/tags/v2.0.14.tar.gz"

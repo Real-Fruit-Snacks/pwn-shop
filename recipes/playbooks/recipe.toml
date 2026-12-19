@@ -1,11 +1,11 @@
-version = "2026.12.04"
+version = "2026.12.18"
 build = 1
 
 # The release zip of pwn-playbooks, unpacked whole: LICENSE and playbooks/. Its SHA-256 is the one
 # in that release's SHA256SUMS.txt, which its release workflow recorded when it built the zip.
 [[source]]
-url = "https://github.com/Real-Fruit-Snacks/pwn-playbooks/releases/download/v2026.12.04/playbooks-2026.12.04.zip"
-size = 250104
-sha256 = "61f94c0414bfb0a282d38f4ddabf9c7a208202ee5092c320704658e16cd957b8"
+url = "https://github.com/Real-Fruit-Snacks/pwn-playbooks/releases/download/v2026.12.18/playbooks-2026.12.18.zip"
+size = 286729
+sha256 = "592871a2e77310f1aa21d01f5f7e05731424d0fa57de7e9d3c27e591edd289c6"
 to = "files"
 unpack = true
