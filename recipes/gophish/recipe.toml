@@ -1,0 +1,18 @@
+version = "0.12.1"
+build = 1
+
+# Full upstream distribution: GoPhish reads VERSION, config.json, templates and static assets
+# relative to its working directory. launch.sh enters this directory before starting it.
+[[source]]
+url = "https://github.com/gophish/gophish/releases/download/v0.12.1/gophish-v0.12.1-linux-64bit.zip"
+size = 33327057
+sha256 = "44f598c1eeb72c3b08fa73d57049022d96cea2872283b87a73d21af78a2c6d47"
+to = "files/gophish-dist"
+unpack = true
+
+# Source-pinned launcher, replaced with its exact commit below before publication.
+[[source]]
+url = "https://raw.githubusercontent.com/Real-Fruit-Snacks/pwn-shop/SELF/recipes/gophish/launch.sh"
+size = 0
+sha256 = "SELF"
+to = "files/gophish"

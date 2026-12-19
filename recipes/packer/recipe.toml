@@ -1,0 +1,9 @@
+version = "1.16.3"
+build = 1
+
+[[source]]
+url = "https://releases.hashicorp.com/packer/1.16.3/packer_1.16.3_linux_amd64.zip"
+size = 34107486
+sha256 = "9d625866a239583652e6ea210234abfd6416a27459cd482e5a03a845b9726d6c"
+member = "packer"
+to = "files/packer"

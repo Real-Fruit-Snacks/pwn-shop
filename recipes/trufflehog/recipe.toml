@@ -1,0 +1,21 @@
+version = "3.100.2"
+build = 1
+
+[[source]]
+url = "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.2/trufflehog_3.100.2_linux_amd64.tar.gz"
+size = 36866234
+sha256 = "95768c11ecada399e88df145e9ea00fee3a83f473a63498892b492b168b06ee6"
+member = "trufflehog"
+to = "files/trufflehog"
+
+[[source]]
+url = "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.2/trufflehog_3.100.2_windows_amd64.tar.gz"
+size = 78817392
+sha256 = "f36a5a58cb39741ada5f0d972a947a1efc5c9574bde2e0a6b4e4de609eee3e6c"
+member = "trufflehog.exe"
+to = "files/trufflehog.exe"
+
+[source_code]
+tag = "v3.100.2"
+commit = "1b6c76a75e7c73c7b84fab503cc15fe4d3b1a821"
+url = "https://github.com/trufflesecurity/trufflehog/archive/refs/tags/v3.100.2.tar.gz"

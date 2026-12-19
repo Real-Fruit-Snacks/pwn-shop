@@ -1,0 +1,20 @@
+schema = 1
+kind = "kali"
+description = "Infrastructure"
+tags = [
+  "sec665",
+  "course",
+  "terraform",
+]
+upstream = "https://github.com/hashicorp/terraform"
+licence = "BUSL-1.1"
+arch = "x86_64"
+examples = [
+  "terraform init",
+  "terraform plan -out=tfplan",
+]
+
+[[command]]
+name = "terraform"
+type = "binary"
+path = "files/terraform"
