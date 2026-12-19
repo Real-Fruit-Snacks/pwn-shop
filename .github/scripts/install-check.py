@@ -145,6 +145,7 @@ def probe(launcher: Path, *, python: bool = False, run=subprocess.run, env=None)
             return True, f"{flag}{' with a terminal' if tty else ''}: {first_line(output)}"
         if TRACEBACK in output:
             said = "printed a traceback"
+            notes.append(output)
         elif output.strip():
             said = "printed something"
         else:
