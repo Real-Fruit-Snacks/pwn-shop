@@ -185,6 +185,7 @@ def test_a_traceback_on_help_is_not_started_and_short_help_is_not_tried(check):
     ok, note = check.probe(Path("t"), python=True, run=run)
     assert not ok
     assert "traceback" in note
+    assert TRACE in note
     assert len(run.calls) == 1
 
 
