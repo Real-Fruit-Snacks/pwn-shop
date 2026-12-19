@@ -1,0 +1,20 @@
+schema = 2
+requires = ["python-3.13"]
+kind = "kali"
+description = "SCCM asset discovery, profiling and post-exploitation"
+tags = ["ad", "sccm", "enum", "windows"]
+upstream = "https://github.com/garrettfoster13/sccmhunter"
+licence = "GPL-3.0"
+arch = "x86_64"
+examples = [
+  "sccmhunter find -u user -p 'password' -d {domain} -dc-ip {ip}",
+  "sccmhunter smb -u user -p 'password' -d {domain} -dc-ip {ip}",
+  "sccmhunter http -u user -p 'password' -d {domain} -dc-ip {ip}",
+]
+
+[[command]]
+name = "sccmhunter"
+type = "python-script"
+script = "files/sccmhunter/sccmhunter-274ff48a1b56870d713e5bd029dcf2c1abbb71b8/sccmhunter.py"
+
+[python]
