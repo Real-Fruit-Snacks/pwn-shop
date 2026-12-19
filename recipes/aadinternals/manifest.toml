@@ -1,0 +1,17 @@
+schema = 1
+kind = "upload"
+description = "Entra ID research toolkit as a complete PowerShell source archive"
+tags = ["entra", "cloud", "research", "powershell"]
+upstream = "https://github.com/Gerenios/AADInternals"
+licence = "MIT"
+arch = "x86_64"
+examples = [
+  "Expand-Archive ./AADInternals-13f207d9ec08761ac85d9fb1311ecb719e25add4.zip .",
+  "Import-Module ./AADInternals-13f207d9ec08761ac85d9fb1311ecb719e25add4/AADInternals.psd1",
+  "Get-Help Get-AADIntAccessToken",
+]
+
+[[upload]]
+path = "files/aadinternals/AADInternals-13f207d9ec08761ac85d9fb1311ecb719e25add4.zip"
+as = "AADInternals-13f207d9ec08761ac85d9fb1311ecb719e25add4.zip"
+note = "Complete upstream PowerShell module and dependencies; extract before importing AADInternals.psd1"

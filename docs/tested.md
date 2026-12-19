@@ -192,6 +192,8 @@ Everything the packages, `build.py` and `fetch.sh` have been run on, with the co
 - CI's first `gettgtpkinit.py` startup failed on Ubuntu because `oscrypto` 1.3.0's version regex accepted only single-digit OpenSSL components and Ubuntu has 3.0.13. The package now builds the same pinned `oscrypto` commit as NetExec, which accepts multi-digit versions; the bundled regex was inspected and all three PKINITtools commands passed offline Kali again. CI's install checker now includes the full traceback for this class of failure.
 - `roadtools` 2026.12.18 and `graphspy` 2026.11.29 were dependency-locked from official PyPI wheels, built and passed `build.py check`. All three roadtools commands and GraphSpy passed installation and help checks in Kali with networking isolated. No Graph, tenant or browser session was used.
 - `tokentacticsv2` 2026.09.13 was packaged as the complete upstream PowerShell source archive. Its archive passed CRC, size, SHA-256 and upload-path checks and was present after offline installation. No PowerShell module was executed.
+- `microburst` 2026.06.29 and `aadinternals` 2025.09.30 were packaged from their pinned PowerShell sources. MicroBurst's directly importable module and AADInternals' complete archive were present after offline installation; no PowerShell was run. `pass-the-cert` 2026.08.24 uses upstream's Python implementation with locked dependencies and its help passed in offline Kali. No LDAP or certificate operation was performed.
+- An initial MicroBurst build failed while reading a staged file from the system temp directory, which is outside the Defender-excluded workspace. All subsequent build and test temporary files were kept in the excluded workspace and the package passed.
 
 ## Known limits
 

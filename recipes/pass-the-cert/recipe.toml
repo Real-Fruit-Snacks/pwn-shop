@@ -1,0 +1,11 @@
+# Upstream has no releases: the version is the date of the pinned commit.
+version = "2026.08.24"
+build = 1
+
+# Use upstream's Python implementation instead of the Windows-only COM interop project.
+[[source]]
+url = "https://github.com/AlmondOffSec/PassTheCert/archive/b210d0f16e70e29e9ced2035483b272bbd1d02ea.zip"
+size = 31369
+sha256 = "4a170a2cfade04a5d8eb037668480276049e7d8518321ba548d63165ccf3941e"
+unpack = true
+to = "files/pass-the-cert"

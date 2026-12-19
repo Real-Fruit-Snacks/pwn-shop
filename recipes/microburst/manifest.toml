@@ -1,0 +1,17 @@
+schema = 1
+kind = "upload"
+description = "Azure research functions as an importable PowerShell module"
+tags = ["azure", "cloud", "recon", "powershell"]
+upstream = "https://github.com/NetSPI/MicroBurst"
+licence = "BSD-3-Clause"
+arch = "x86_64"
+examples = [
+  "Import-Module ./MicroBurst.psm1",
+  "Get-Help Invoke-EnumerateAzureSubDomains",
+  "Get-AzDomainInfo",
+]
+
+[[upload]]
+path = "files/microburst/MicroBurst-90f1356e5ba27dc8e7396e1a8225d2b8b36e7912/MicroBurst.psm1"
+as = "MicroBurst.psm1"
+note = "Import this module directly with Import-Module MicroBurst.psm1"

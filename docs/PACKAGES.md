@@ -40,6 +40,7 @@ pwn-broker keeps a Hack The Box machine in order on Kali Linux, and its `tool in
 
 | Package | Version | Kind | You get | Licence |
 |---|---|---|---|---|
+| `aadinternals` | 2025.09.30 | upload | complete PowerShell source archive | MIT |
 | `ad-sweep` | 0.1.0 | kali | `ad-sweep`; build 2 installs NetExec and its runtime automatically | MIT |
 | `ansible` | 2.22.1 | kali | `ansible` and eight companion commands, on `python-3.13` | GPL-3.0-or-later |
 | `autorecon` | 2026.11.03 | kali | `autorecon`, on `python-3.13` | GPL-3.0 |
@@ -68,10 +69,12 @@ pwn-broker keeps a Hack The Box machine in order on Kali Linux, and its `tool in
 | `lazagne` | 2.4.7 | upload | to upload: `LaZagne.exe` | LGPL-3.0 |
 | `ligolo-ng` | 0.9.2 | both | `ligolo-proxy` (needs root); to upload: `agent`, `agent.exe` | GPL-3.0 |
 | `localpotato` | 1.1 | upload | to upload: `LocalPotato.exe` | MIT |
+| `microburst` | 2026.06.29 | upload | to upload: `MicroBurst.psm1` | BSD-3-Clause |
 | `mimikatz` | 2.2.0-20220919 | upload | to upload: `mimikatz.exe`, `mimikatz32.exe` | CC-BY-4.0 |
 | `mitm6` | 0.3.0 | kali | `mitm6` (needs root), on `python-3.13` | GPL-2.0 |
 | `netexec` | 1.5.1 | kali | `nxc`, `netexec`, `nxcdb`, on `python-3.13` | BSD-2-Clause |
 | `packer` | 1.16.3 | kali | `packer` | BUSL-1.1 |
+| `pass-the-cert` | 2026.08.24 | kali | `passthecert.py`, on `python-3.13` | Apache-2.0 |
 | `peass-ng` | 2026.11.22 | upload | to upload: `linpeas.sh`, `winPEASx64.exe`, `winPEASany.exe`, `winPEAS.bat` | GPL-2.0-or-later with additional terms |
 | `penelope` | 0.21.0 | kali | `penelope`, on `python-3.13` | GPL-3.0-or-later |
 | `pkinit-tools` | 2025.01.03 | kali | `gettgtpkinit.py`, `getnthash.py`, `gets4uticket.py`, on `python-3.13` | MIT |
@@ -177,6 +180,7 @@ Twenty-four packages are under the GPL or the LGPL, which have whoever passes a 
 - `ansible` and `sccmhunter` were dependency-locked, built and passed `build.py check`; all nine Ansible commands and sccmhunter started in offline Kali. No playbook, managed host or SCCM target was run.
 - `pywhisker`, `pkinit-tools` and `bofhound` were dependency-locked, built and passed `build.py check`; all three tools and all three PKINITtools commands started in offline Kali. No Kerberos, LDAP or other target operation was performed.
 - `roadtools` and `graphspy` were dependency-locked from official PyPI wheels; all three roadtools commands and GraphSpy started in offline Kali. TokenTacticsV2's complete PowerShell source archive was verified after offline installation. No Graph, tenant or PowerShell operation was run.
+- MicroBurst's module and AADInternals' complete PowerShell source archive were verified after offline installation. `pass-the-cert` used upstream's Python implementation and its help passed in offline Kali. No LDAP, certificate or PowerShell operation was run.
 
 ## Known issues
 
@@ -195,6 +199,7 @@ Twenty-four packages are under the GPL or the LGPL, which have whoever passes a 
 - `bofhound` uses CPython 3.13-compatible overrides for MarkupSafe, CFFI, cryptography and pyOpenSSL; its source-built wheel metadata is updated to match. Its check starts the CLI but runs no LDAP conversion or target operation.
 - `pkinit-tools` builds the pinned `oscrypto` commit that accepts multi-digit OpenSSL versions; the PyPI release's version regex rejected Ubuntu's OpenSSL 3.0.13. Its checks start all three commands but request no Kerberos tickets.
 - `roadtools` and `graphspy` use official PyPI wheels. Their checks start the commands but run no Graph or tenant operation and do not open a browser session. `tokentacticsv2` is a complete PowerShell source archive and was not executed.
+- `microburst` and `aadinternals` are PowerShell source packages and were not executed. `pass-the-cert` uses upstream's Python implementation with locked dependencies; its C# project was not built because it depends on Windows-only COM interop. Its help check runs no LDAP operation.
 - `responder` and `mitm6` use the hash-pinned `netifaces-plus` wheel for the compatible `netifaces` module because upstream `netifaces` has no CPython 3.13 Linux wheel. Their checks, and those for `krbrelayx`, cover installation and command startup only, not live poisoning, relay or coercion.
 - `evil-winrm-py` is not a drop-in replacement for Ruby Evil-WinRM: it uses `--ssl` rather than `-S` and has no `-s` or `-e` directory options. Its Kerberos extra is not bundled because `gssapi` has no compatible Python 3.13 Linux wheel and needs a native build. Kali's Ruby `evil-winrm` remains separate.
 - `penelope` 0.21.0 fixes the session-archive path traversal, and `--oscp-safe` disables Meterpreter, Traitor and ngrok, but this release still starts its local MCP socket unconditionally. It is therefore a general lab/CTF package, not an OSCP-approved profile; use Kali's nc, ncat or socat for the basic OSCP shell workflow.

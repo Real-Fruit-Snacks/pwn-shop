@@ -121,7 +121,7 @@
 </section>
 <div class="wrap stack" id="overview" tabindex="-1">
 <section class="card first" aria-labelledby="overview-title">
-    <p class="runhead"><b>pwn-shop · 62 packages</b><span>x86_64 · glibc · pwn-broker 0.1.14+</span><span>MIT</span></p>
+    <p class="runhead"><b>pwn-shop · 65 packages</b><span>x86_64 · glibc · pwn-broker 0.1.14+</span><span>MIT</span></p>
     <div class="hero">
         <div>
             <h2 class="lead" id="overview-title">How the catalog works</h2>
@@ -242,6 +242,7 @@
     <table class="equip">
         <thead><tr><th scope="col">Package</th><th scope="col">Version</th><th scope="col">Kind</th><th scope="col">You get</th><th scope="col">Licence</th></tr></thead>
         <tbody>
+            <tr><td><code>aadinternals</code></td><td>2025.09.30</td><td><span>upload</span></td><td>complete PowerShell source archive</td><td>MIT</td></tr>
             <tr><td><code>ad-sweep</code></td><td>0.1.0</td><td><span>kali</span></td><td><code>ad-sweep</code>; build 2 installs NetExec and its runtime automatically</td><td>MIT</td></tr>
             <tr><td><code>ansible</code></td><td>2.22.1</td><td><span>kali</span></td><td><code>ansible</code> and eight companion commands, on <code>python-3.13</code></td><td>GPL-3.0-or-later</td></tr>
             <tr><td><code>autorecon</code></td><td>2026.11.03</td><td><span>kali</span></td><td><code>autorecon</code>, on <code>python-3.13</code></td><td>GPL-3.0</td></tr>
@@ -270,10 +271,12 @@
             <tr><td><code>lazagne</code></td><td>2.4.7</td><td><span>upload</span></td><td>to upload: <code>LaZagne.exe</code></td><td>LGPL-3.0</td></tr>
             <tr><td><code>ligolo-ng</code></td><td>0.9.2</td><td><span>both</span></td><td><code>ligolo-proxy</code> (needs root); to upload: <code>agent</code>, <code>agent.exe</code></td><td>GPL-3.0</td></tr>
             <tr><td><code>localpotato</code></td><td>1.1</td><td><span>upload</span></td><td>to upload: <code>LocalPotato.exe</code></td><td>MIT</td></tr>
+            <tr><td><code>microburst</code></td><td>2026.06.29</td><td><span>upload</span></td><td>to upload: <code>MicroBurst.psm1</code></td><td>BSD-3-Clause</td></tr>
             <tr><td><code>mimikatz</code></td><td>2.2.0-20220919</td><td><span>upload</span></td><td>to upload: <code>mimikatz.exe</code>, <code>mimikatz32.exe</code></td><td>CC-BY-4.0</td></tr>
             <tr><td><code>mitm6</code></td><td>0.3.0</td><td><span>kali</span></td><td><code>mitm6</code> (needs root), on <code>python-3.13</code></td><td>GPL-2.0</td></tr>
             <tr><td><code>netexec</code></td><td>1.5.1</td><td><span>kali</span></td><td><code>nxc</code>, <code>netexec</code>, <code>nxcdb</code>, on <code>python-3.13</code></td><td>BSD-2-Clause</td></tr>
             <tr><td><code>packer</code></td><td>1.16.3</td><td><span>kali</span></td><td>`packer`</td><td>BUSL-1.1</td></tr>
+            <tr><td><code>pass-the-cert</code></td><td>2026.08.24</td><td><span>kali</span></td><td><code>passthecert.py</code>, on <code>python-3.13</code></td><td>Apache-2.0</td></tr>
             <tr><td><code>peass-ng</code></td><td>2026.11.22</td><td><span>upload</span></td><td>to upload: <code>linpeas.sh</code>, <code>winPEASx64.exe</code>, <code>winPEASany.exe</code>, <code>winPEAS.bat</code></td><td>GPL-2.0-or-later with additional terms</td></tr>
             <tr><td><code>penelope</code></td><td>0.21.0</td><td><span>kali</span></td><td><code>penelope</code>, on <code>python-3.13</code></td><td>GPL-3.0-or-later</td></tr>
             <tr><td><code>pkinit-tools</code></td><td>2025.01.03</td><td><span>kali</span></td><td><code>gettgtpkinit.py</code>, <code>getnthash.py</code>, <code>gets4uticket.py</code>, on <code>python-3.13</code></td><td>MIT</td></tr>
@@ -349,6 +352,7 @@
         <li><code>bofhound</code> uses CPython 3.13-compatible overrides for MarkupSafe, CFFI, cryptography and pyOpenSSL; its source-built wheel metadata is updated to match. Its check starts the CLI but runs no LDAP conversion or target operation.</li>
         <li><code>pkinit-tools</code> builds the pinned <code>oscrypto</code> commit that accepts multi-digit OpenSSL versions; the PyPI release's version regex rejected Ubuntu's OpenSSL 3.0.13. Its checks start all three commands but request no Kerberos tickets.</li>
         <li><code>roadtools</code> and <code>graphspy</code> use official PyPI wheels. Their checks start the commands but run no Graph or tenant operation and do not open a browser session. <code>tokentacticsv2</code> is a complete PowerShell source archive and was not executed.</li>
+        <li><code>microburst</code> and <code>aadinternals</code> are PowerShell source packages and were not executed. <code>pass-the-cert</code> uses upstream's Python implementation with locked dependencies; its C# project was not built because it depends on Windows-only COM interop. Its help check runs no LDAP operation.</li>
         <li><code>responder</code> and <code>mitm6</code> use the hash-pinned <code>netifaces-plus</code> wheel for the compatible <code>netifaces</code> module because upstream <code>netifaces</code> has no CPython 3.13 Linux wheel. Their checks, and those for <code>krbrelayx</code>, cover installation and command startup only, not live poisoning, relay or coercion.</li>
         <li><code>evil-winrm-py</code> is not a drop-in for Ruby Evil-WinRM: it takes <code>--ssl</code> for <code>-S</code>, has no <code>-s</code> or <code>-e</code>, and its Kerberos extra is not bundled. Kali's Ruby <code>evil-winrm</code> remains separate.</li>
         <li><code>penelope</code> 0.21.0 starts a local MCP socket even with <code>--oscp-safe</code>. It is packaged for lab and CTF use, not as an OSCP-safe shell handler; use Kali's <code>nc</code>, <code>ncat</code> or <code>socat</code> for that.</li>

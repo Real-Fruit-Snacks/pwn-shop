@@ -1,0 +1,20 @@
+schema = 2
+requires = ["python-3.13"]
+kind = "kali"
+description = "LDAP certificate authentication for computer and RBCD operations"
+tags = ["ad", "kerberos", "certificates", "ldap"]
+upstream = "https://github.com/AlmondOffSec/PassTheCert"
+licence = "Apache-2.0"
+arch = "x86_64"
+examples = [
+  "passthecert.py -action whoami -crt user.crt -key user.key -domain {domain} -dc-ip {ip}",
+  "passthecert.py -action ldap-shell -crt user.crt -key user.key -domain {domain} -dc-ip {ip}",
+  "passthecert.py -action read_rbcd -crt user.crt -key user.key -domain {domain} -dc-ip {ip}",
+]
+
+[[command]]
+name = "passthecert.py"
+type = "python-script"
+script = "files/pass-the-cert/PassTheCert-b210d0f16e70e29e9ced2035483b272bbd1d02ea/Python/passthecert.py"
+
+[python]
