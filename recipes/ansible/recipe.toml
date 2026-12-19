@@ -1,0 +1,8 @@
+version = "2.22.1"
+build = 1
+# Use the official PyPI wheel: the GitHub ZIP stores ansible_release.py's
+# symlink target as plain text, which is not a valid installed module.
+[source_code]
+commit = "80598205eb5e2d462c0e84e64fb65c3241b8efa1"
+tag = "v2.22.1"
+url = "https://github.com/ansible/ansible/archive/refs/tags/v2.22.1.tar.gz"

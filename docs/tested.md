@@ -184,6 +184,9 @@ Everything the packages, `build.py` and `fetch.sh` have been run on, with the co
 - All nine new native packages and `playbooks` 2026.12.18 built and passed `build.py check`; all nine native packages rebuilt byte for byte.
 - The final ten-package set was installed and help-tested in Kali under WSL with an isolated network namespace: `azurehound`, `donut`, `gitleaks`, `gophish`, `packer`, `pulumi`, `sharpsccm`, `terraform`, `trufflehog` and `playbooks` (166 playbooks). GoPhish started through its source-pinned launcher with the full upstream distribution. No target operation was performed.
 - `responder` 2026.06.10 build 1, `mitm6` 0.3.0 build 1 and `krbrelayx` 2026.10.23 build 1 were locked with uv 0.12.5, built and passed `build.py check`. The three packages and the published `python-3.13` runtime then passed installation and help checks in Kali under WSL with networking isolated, using a Linux-native temporary filesystem for the runtime's case-sensitive links. All four krbrelayx commands started. No poisoning, relay, coercion or other target operation was performed.
+- `ansible` 2.22.1 build 1 uses upstream's official PyPI wheel and passed installation and help checks for all nine commands in Kali with networking isolated. A trial wheel built from the GitHub ZIP was rejected because that archive stores the `ansible_release.py` symlink target as plain text. No playbook or managed host was run.
+- `sccmhunter` 2.0.0 build 1 was dependency-locked, built and passed `build.py check`; its command started in offline Kali. No SCCM discovery or target operation was performed.
+- `evilginx` 1.1.0 was reviewed and left unpublished on a compatibility hold. Its Python 2-only source and legacy OpenResty 1.11.2.2/`certbot-auto` dependencies are not a supported Python 3.13 package. No source upload was substituted for a working tool.
 
 ## Known limits
 

@@ -1,0 +1,15 @@
+version = "2.0.0"
+build = 1
+
+# The script keeps the upstream tag's version; its pyproject metadata still says 0.1.0.
+[[source]]
+url = "https://github.com/garrettfoster13/sccmhunter/archive/274ff48a1b56870d713e5bd029dcf2c1abbb71b8.zip"
+size = 137164
+sha256 = "1f07e50aa839342dce3cb33bac700f3b26ff11f4682eb2226e9222a0aa62c971"
+unpack = true
+to = "files/sccmhunter"
+
+[source_code]
+commit = "274ff48a1b56870d713e5bd029dcf2c1abbb71b8"
+tag = "v2.0.0"
+url = "https://github.com/garrettfoster13/sccmhunter/archive/refs/tags/v2.0.0.tar.gz"

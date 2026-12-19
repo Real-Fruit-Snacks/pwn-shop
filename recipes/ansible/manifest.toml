@@ -1,0 +1,63 @@
+schema = 2
+requires = ["python-3.13"]
+kind = "kali"
+description = "Agentless automation for configuration, deployment and orchestration"
+tags = ["automation", "infrastructure", "configuration", "ssh"]
+upstream = "https://github.com/ansible/ansible"
+licence = "GPL-3.0-or-later"
+arch = "x86_64"
+examples = [
+  "ansible {hostname} -m ansible.builtin.ping",
+  "ansible-playbook -i {ip}, playbook.yml",
+  "ansible-galaxy collection install community.general",
+]
+
+[[command]]
+name = "ansible"
+type = "python-entry"
+entry = "ansible"
+
+[[command]]
+name = "ansible-config"
+type = "python-entry"
+entry = "ansible-config"
+
+[[command]]
+name = "ansible-console"
+type = "python-entry"
+entry = "ansible-console"
+
+[[command]]
+name = "ansible-doc"
+type = "python-entry"
+entry = "ansible-doc"
+
+[[command]]
+name = "ansible-galaxy"
+type = "python-entry"
+entry = "ansible-galaxy"
+
+[[command]]
+name = "ansible-inventory"
+type = "python-entry"
+entry = "ansible-inventory"
+
+[[command]]
+name = "ansible-playbook"
+type = "python-entry"
+entry = "ansible-playbook"
+
+[[command]]
+name = "ansible-pull"
+type = "python-entry"
+entry = "ansible-pull"
+
+[[command]]
+name = "ansible-vault"
+type = "python-entry"
+entry = "ansible-vault"
+
+[data]
+home = [".ansible"]
+
+[python]
