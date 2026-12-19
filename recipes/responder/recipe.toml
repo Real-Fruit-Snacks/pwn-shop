@@ -1,0 +1,14 @@
+# Upstream has no releases: the version is the date of the pinned commit.
+version = "2026.06.10"
+build = 1
+
+[[source]]
+url = "https://github.com/lgandx/Responder/archive/424fbe53d6a61824e3c7685fe5f69668721b821e.zip"
+size = 908342
+sha256 = "7e38a932d8d477db70083f62f0df68e9eae862f9c4199987cd525a5b8d4f0e67"
+unpack = true
+to = "files/responder"
+
+[source_code]
+commit = "424fbe53d6a61824e3c7685fe5f69668721b821e"
+url = "https://github.com/lgandx/Responder/archive/424fbe53d6a61824e3c7685fe5f69668721b821e.zip"

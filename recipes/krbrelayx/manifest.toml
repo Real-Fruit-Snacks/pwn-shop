@@ -1,0 +1,35 @@
+schema = 2
+requires = ["python-3.13"]
+kind = "kali"
+description = "Kerberos relaying, ADIDNS records, SPNs and printer coercion"
+tags = ["ad", "kerberos", "relay", "adidns", "ldap"]
+upstream = "https://github.com/dirkjanm/krbrelayx"
+licence = "MIT"
+arch = "x86_64"
+examples = [
+  "krbrelayx -t {ip} -s user -p 'password'",
+  "dnstool.py -u user -p 'password' --zone {domain} --print-zones {ip}",
+  "printerbug.py {hostname} {lhost}",
+]
+
+[[command]]
+name = "krbrelayx"
+type = "python-script"
+script = "files/krbrelayx/krbrelayx-dd2294331affb46e1dfb5bd761b59fcfec8d5714/krbrelayx.py"
+
+[[command]]
+name = "addspn.py"
+type = "python-script"
+script = "files/krbrelayx/krbrelayx-dd2294331affb46e1dfb5bd761b59fcfec8d5714/addspn.py"
+
+[[command]]
+name = "dnstool.py"
+type = "python-script"
+script = "files/krbrelayx/krbrelayx-dd2294331affb46e1dfb5bd761b59fcfec8d5714/dnstool.py"
+
+[[command]]
+name = "printerbug.py"
+type = "python-script"
+script = "files/krbrelayx/krbrelayx-dd2294331affb46e1dfb5bd761b59fcfec8d5714/printerbug.py"
+
+[python]

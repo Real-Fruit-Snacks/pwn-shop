@@ -1,0 +1,21 @@
+schema = 2
+requires = ["python-3.13"]
+kind = "kali"
+description = "LLMNR, NBT-NS and mDNS poisoner with rogue authentication servers"
+tags = ["ad", "network", "poisoning", "relay", "credentials"]
+upstream = "https://github.com/lgandx/Responder"
+licence = "GPL-3.0"
+arch = "x86_64"
+needs_root = true
+examples = [
+  "responder -I eth0 -A -v",
+  "responder -I eth0 -v",
+  "responder -I eth0 --dhcpv6 -v",
+]
+
+[[command]]
+name = "responder"
+type = "python-script"
+script = "files/responder/Responder-424fbe53d6a61824e3c7685fe5f69668721b821e/Responder.py"
+
+[python]

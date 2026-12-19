@@ -1,0 +1,15 @@
+version = "0.3.0"
+build = 1
+# Use the source-tree command so the lock can supply netifaces-plus, whose
+# compatible netifaces module has a CPython 3.13 Linux wheel.
+[[source]]
+url = "https://github.com/fox-it/mitm6/archive/8e75884ab7c690d422b7da759c2f6d5426d8ef46.zip"
+size = 18126
+sha256 = "139e43c774e66ead30b6c6e4ef3ef86afb7a13bb9f107ceff82a07dd7b1e292c"
+unpack = true
+to = "files/mitm6"
+
+[source_code]
+commit = "8e75884ab7c690d422b7da759c2f6d5426d8ef46"
+tag = "v0.3.0"
+url = "https://github.com/fox-it/mitm6/archive/refs/tags/v0.3.0.tar.gz"

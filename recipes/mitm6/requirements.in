@@ -1,0 +1,4 @@
+scapy>=2.4
+twisted
+# Supplies the same netifaces module with CPython 3.13 Linux wheels.
+netifaces-plus>=0.12.5
