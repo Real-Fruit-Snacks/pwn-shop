@@ -1,0 +1,22 @@
+version = "1.0.0"
+build = 1
+build_from_source = ["pywhisker"]
+
+[[wheel_source]]
+name = "pywhisker"
+version = "1.0.0"
+url = "https://github.com/ShutdownRepo/pywhisker/archive/1.0.0.zip"
+size = 2135822
+sha256 = "d7bb175709c0f99472489963c5e02cebba4b1384695382da581200247ac06ed0"
+
+# Keep the upstream usage document beside the installed wheel.
+[[source]]
+url = "https://raw.githubusercontent.com/ShutdownRepo/pywhisker/1.0.0/README.md"
+size = 13150
+sha256 = "1a6a5650c5e7a7c500456b4cc07b788d8c7ab195304e3c7bfdddc2bc55d05eb6"
+to = "files/pywhisker/README.md"
+
+[source_code]
+commit = "6f610982152c0e8369b2af5080e0f2a2f427422c"
+tag = "1.0.0"
+url = "https://github.com/ShutdownRepo/pywhisker/archive/refs/tags/1.0.0.tar.gz"

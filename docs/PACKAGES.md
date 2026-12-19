@@ -46,6 +46,7 @@ pwn-broker keeps a Hack The Box machine in order on Kali Linux, and its `tool in
 | `azurehound` | 3.1.6 | upload | to upload: `AzureHound.exe` | GPL-3.0 |
 | `bloodhound-ce` | 1.9.1 | kali | `bloodhound-ce-python`, on `python-3.13` | MIT |
 | `bloodyad` | 2.5.7 | kali | `bloodyAD`, `bloodyad`, on `python-3.13` | MIT |
+| `bofhound` | 0.5.1 | kali | `bofhound`, on `python-3.13` | BSD-4-Clause |
 | `cdk` | 1.5.6 | upload | to upload: `cdk`, `cdk_thin` | Apache-2.0 |
 | `certipy` | 5.1.0 | kali | `certipy`, on `python-3.13` | MIT |
 | `chisel` | 1.12.0 | both | `chisel`; to upload: `chisel`, `chisel.exe` | MIT |
@@ -72,6 +73,7 @@ pwn-broker keeps a Hack The Box machine in order on Kali Linux, and its `tool in
 | `packer` | 1.16.3 | kali | `packer` | BUSL-1.1 |
 | `peass-ng` | 2026.11.22 | upload | to upload: `linpeas.sh`, `winPEASx64.exe`, `winPEASany.exe`, `winPEAS.bat` | GPL-2.0-or-later with additional terms |
 | `penelope` | 0.21.0 | kali | `penelope`, on `python-3.13` | GPL-3.0-or-later |
+| `pkinit-tools` | 2025.01.03 | kali | `gettgtpkinit.py`, `getnthash.py`, `gets4uticket.py`, on `python-3.13` | MIT |
 | `playbooks` | 2026.12.18 | notes | playbooks to read into the note window with `:Pb <name>` | CC-BY-4.0 |
 | `plink` | 0.85 | upload | to upload: `plink.exe`, `plink32.exe` | MIT |
 | `powerview` | 2020.08.17 | upload | to upload: `PowerView.ps1` | BSD-3-Clause |
@@ -80,6 +82,7 @@ pwn-broker keeps a Hack The Box machine in order on Kali Linux, and its `tool in
 | `pulumi` | 3.281.0 | kali | `pulumi` | Apache-2.0 |
 | `pypykatz` | 0.6.13 | kali | `pypykatz`, on `python-3.13` | MIT |
 | `python-3.13` | 3.13.18 | runtime | nothing on PATH; the Python that the Python tools run on | PSF-2.0 and others (see its `LICENSE`) |
+| `pywhisker` | 1.0.0 | kali | `pywhisker`, on `python-3.13` | GPL-3.0 |
 | `report` | 0.1.2 | kali | `pwn-report`, on `python-3.13` | MIT |
 | `responder` | 2026.06.10 | kali | `responder` (needs root), on `python-3.13` | GPL-3.0 |
 | `roguepotato` | 1.0 | upload | to upload: `RoguePotato.exe`, `RogueOxidResolver.exe` | GPL-3.0 |
@@ -114,7 +117,7 @@ The [guide](guide.md) has the package format, the runtime, `build.py` and CI. [C
 
 ## Source code
 
-Twenty-three packages are under the GPL or the LGPL, which have whoever passes a program on say where its source is. pwn-shop hosts no source archives: each of those packages names the upstream commit its files were made from, the tag that names that commit when upstream has one, and upstream's own source archive for it. The same line is in the build's release notes and in its card, beside the zip. These are the sources of the current builds:
+Twenty-four packages are under the GPL or the LGPL, which have whoever passes a program on say where its source is. pwn-shop hosts no source archives: each of those packages names the upstream commit its files were made from, the tag that names that commit when upstream has one, and upstream's own source archive for it. The same line is in the build's release notes and in its card, beside the zip. These are the sources of the current builds:
 
 | Package | Tag | Commit | Source archive |
 |---|---|---|---|
@@ -130,6 +133,7 @@ Twenty-three packages are under the GPL or the LGPL, which have whoever passes a
 | `peass-ng` | `20261122-25957cb1` | `9b04c047c407c82b37f1f693394b2957842161fb` | <https://github.com/peass-ng/PEASS-ng/archive/refs/tags/20261122-25957cb1.tar.gz> |
 | `penelope` | `v0.21.0` | `9b1cb3c86885dc45291f8475092b70041b4e14da` | <https://github.com/brightio/penelope/archive/refs/tags/v0.21.0.tar.gz> |
 | `pspy` | `v1.2.1` | `f9e6a1590a4312b9faa093d8dc84e19567977a6d` | <https://github.com/DominicBreuker/pspy/archive/refs/tags/v1.2.1.tar.gz> |
+| `pywhisker` | `1.0.0` | `6f610982152c0e8369b2af5080e0f2a2f427422c` | <https://github.com/ShutdownRepo/pywhisker/archive/refs/tags/1.0.0.tar.gz> |
 | `responder` | none | `424fbe53d6a61824e3c7685fe5f69668721b821e` | <https://github.com/lgandx/Responder/archive/424fbe53d6a61824e3c7685fe5f69668721b821e.zip> |
 | `roguepotato` | `1.0` | `d6156c309107de4cb72747e2fa84ca77a9fb5808` | <https://github.com/antonioCoco/RoguePotato/archive/refs/tags/1.0.tar.gz> |
 | `runascs` | `v1.5` | `a1e47b55952fadd46bf097be74a6efbcbe846c2b` | <https://github.com/antonioCoco/RunasCs/archive/refs/tags/v1.5.tar.gz> |
@@ -144,7 +148,7 @@ Twenty-three packages are under the GPL or the LGPL, which have whoever passes a
 | `trufflehog` | `v3.100.2` | `1b6c76a75e7c73c7b84fab503cc15fe4d3b1a821` | <https://github.com/trufflesecurity/trufflehog/archive/refs/tags/v3.100.2.tar.gz> |
 
 
-`autorecon`, `krbrelayx`, `responder` and `targetedkerberoast` have no upstream releases and are pinned to a commit. `penelope` and `sshuttle` are wheels from PyPI whose files are byte for byte the ones at the tag. The first build of each that names its source is `autorecon` 2026.11.03 build 2, `runascs` 1.5 build 3, `shell-tunnel` 1.4.2 build 3, `sliver` 1.7.9 build 1, `targetedkerberoast` 2024.12.16 build 4, and build 2 of the other eleven; `ansible`, `krbrelayx`, `mitm6`, `responder` and `sccmhunter` name their source from build 1. The builds published before those have no such line, and were made from the same upstream files. The [guide](guide.md#source-code) has the rule and where the line is written.
+`autorecon`, `krbrelayx`, `responder` and `targetedkerberoast` have no upstream releases and are pinned to a commit. `penelope` and `sshuttle` are wheels from PyPI whose files are byte for byte the ones at the tag. The first build of each that names its source is `autorecon` 2026.11.03 build 2, `runascs` 1.5 build 3, `shell-tunnel` 1.4.2 build 3, `sliver` 1.7.9 build 1, `targetedkerberoast` 2024.12.16 build 4, and build 2 of the other eleven; `ansible`, `krbrelayx`, `mitm6`, `pywhisker`, `responder` and `sccmhunter` name their source from build 1. The builds published before those have no such line, and were made from the same upstream files. The [guide](guide.md#source-code) has the rule and where the line is written.
 
 ## Tested on
 
@@ -168,6 +172,7 @@ Twenty-three packages are under the GPL or the LGPL, which have whoever passes a
 - All nine new SEC665 native packages and `playbooks` 2026.12.18 built and passed `build.py check`; the final ten-package set was installed and help-tested in Kali under WSL with networking isolated. All nine native packages rebuilt byte for byte.
 - `responder`, `mitm6` and `krbrelayx` were dependency-locked, built and passed `build.py check`; all three were installed and help-tested with the published Python runtime in Kali under WSL with networking isolated. No target operation was performed.
 - `ansible` and `sccmhunter` were dependency-locked, built and passed `build.py check`; all nine Ansible commands and sccmhunter started in offline Kali. No playbook, managed host or SCCM target was run.
+- `pywhisker`, `pkinit-tools` and `bofhound` were dependency-locked, built and passed `build.py check`; all three tools and all three PKINITtools commands started in offline Kali. No Kerberos, LDAP or other target operation was performed.
 
 ## Known issues
 
@@ -183,6 +188,7 @@ Twenty-three packages are under the GPL or the LGPL, which have whoever passes a
 - `autorecon` bundles its Python code and dependencies, but its scans call nmap and other Kali system tools. Install those base tools separately; the package check starts the CLI but does not run a scan.
 - `ansible` uses upstream's official PyPI wheel; the GitHub source ZIP stores an `ansible_release.py` symlink target as plain text and is not suitable for building the installed package. Its checks start all nine commands but run no playbook or managed host.
 - `evilginx` 1.1.0 is not packaged: its Python 2-only source and legacy OpenResty 1.11.2.2/`certbot-auto` stack are not supported on the Python 3.13 runtime.
+- `bofhound` uses CPython 3.13-compatible overrides for MarkupSafe, CFFI, cryptography and pyOpenSSL; its source-built wheel metadata is updated to match. Its check starts the CLI but runs no LDAP conversion or target operation.
 - `responder` and `mitm6` use the hash-pinned `netifaces-plus` wheel for the compatible `netifaces` module because upstream `netifaces` has no CPython 3.13 Linux wheel. Their checks, and those for `krbrelayx`, cover installation and command startup only, not live poisoning, relay or coercion.
 - `evil-winrm-py` is not a drop-in replacement for Ruby Evil-WinRM: it uses `--ssl` rather than `-S` and has no `-s` or `-e` directory options. Its Kerberos extra is not bundled because `gssapi` has no compatible Python 3.13 Linux wheel and needs a native build. Kali's Ruby `evil-winrm` remains separate.
 - `penelope` 0.21.0 fixes the session-archive path traversal, and `--oscp-safe` disables Meterpreter, Traitor and ngrok, but this release still starts its local MCP socket unconditionally. It is therefore a general lab/CTF package, not an OSCP-approved profile; use Kali's nc, ncat or socat for the basic OSCP shell workflow.

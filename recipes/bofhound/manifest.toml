@@ -1,0 +1,20 @@
+schema = 2
+requires = ["python-3.13"]
+kind = "kali"
+description = "Offline LDAP and C2 logs converted into BloodHound data"
+tags = ["ad", "bloodhound", "ldap", "parser"]
+upstream = "https://github.com/coffeegist/bofhound"
+licence = "BSD-4-Clause"
+arch = "x86_64"
+examples = [
+  "bofhound -i ./logs -o ./out",
+  "bofhound -i ./logs -o ./out --no-cache",
+  "bofhound --output ./out --cache-stats",
+]
+
+[[command]]
+name = "bofhound"
+type = "python-entry"
+entry = "bofhound"
+
+[python]

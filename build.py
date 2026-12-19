@@ -1303,10 +1303,23 @@ def _only_file(folder: Path, label: str, what: str) -> Path:
 # What is pinned: the source archive is fetched with --require-hashes. The build's own
 # requirements (setuptools and the like) are fetched by pip's build isolation without hashes,
 # and the build runs the dependency's setup code here; that is why a recipe must opt in by name.
-def _pin_wheel_requirements(path: Path, sources: list[WheelSource]) -> None:
-    """Make direct Git requirements point at the exact wheels bundled beside this one."""
+def _pin_wheel_requirements(
+    path: Path, sources: list[WheelSource], overrides: Path | None = None
+) -> None:
+    """Pin direct Git requirements and apply plain dependency overrides to a built wheel."""
     wanted = {wheel.name: wheel.version for wheel in sources}
-    if not wanted:
+    overridden = {}
+    if overrides is not None:
+        for raw in overrides.read_text(encoding="utf-8").splitlines():
+            line = raw.split("#", 1)[0].strip()
+            if not line or " @ " in line:
+                continue
+            found = re.fullmatch(
+                r"([A-Za-z0-9._-]+)\s*((?:===|==|>=|<=|~=|!=|>|<).+)", line
+            )
+            if found:
+                overridden[_norm_name(found[1])] = found[2]
+    if not wanted and not overridden:
         return
     with zipfile.ZipFile(path) as zf:
         infos = zf.infolist()
@@ -1318,17 +1331,26 @@ def _pin_wheel_requirements(path: Path, sources: list[WheelSource]) -> None:
     lines = contents[metadata_name].decode("utf-8").splitlines()
     changed = False
     for i, line in enumerate(lines):
-        match = re.match(
+        direct = re.match(
             r"Requires-Dist:\s*([A-Za-z0-9._-]+)(\[[^]]*\])?\s*@\s*\S+(.*)", line
         )
+        if direct is not None:
+            version = wanted.get(_norm_name(direct.group(1)))
+            if version is not None:
+                lines[i] = (
+                    f"Requires-Dist: {direct.group(1)}{direct.group(2) or ''}=={version}{direct.group(3)}"
+                )
+                changed = True
+                continue
+        match = re.match(r"Requires-Dist:\s*([A-Za-z0-9._-]+)(\[[^]]*\])?\s*(.*)", line)
         if match is None:
             continue
-        version = wanted.get(_norm_name(match.group(1)))
-        if version is None:
+        override = overridden.get(_norm_name(match.group(1)))
+        if override is None:
             continue
-        lines[i] = (
-            f"Requires-Dist: {match.group(1)}{match.group(2) or ''}=={version}{match.group(3)}"
-        )
+        tail = match.group(3)
+        marker = ";" + tail.split(";", 1)[1] if ";" in tail else ""
+        lines[i] = f"Requires-Dist: {match.group(1)}{match.group(2) or ''}{override}{marker}"
         changed = True
     if not changed:
         return
@@ -1360,7 +1382,7 @@ def _pin_wheel_requirements(path: Path, sources: list[WheelSource]) -> None:
 def _wheel_from_source(
     pin: Pin, python: str, index: int, tmp: Path, run: Run, find_links: Path | None,
     wheel: WheelSource | None = None, cache: Path | None = None,
-    requirements: list[WheelSource] | None = None,
+    requirements: list[WheelSource] | None = None, overrides: Path | None = None,
 ) -> Path:
     label = f"{pin.name} {pin.version}"
     req = tmp / f"req-{index}.txt"
@@ -1399,7 +1421,7 @@ def _wheel_from_source(
     if done.returncode != 0:
         raise BuildError(f"{label}: building a wheel from {archive.name} failed ({_tail(done.stderr)})")
     built = _only_file(out, label, "built wheel")
-    _pin_wheel_requirements(built, requirements or [])
+    _pin_wheel_requirements(built, requirements or [], overrides)
     _check_wheel(built, pin, python, built=True)
     return built
 
@@ -1462,6 +1484,7 @@ def collect_wheels(
                     pin, python, i, tmp, run, find_links,
                     wheel=wheel_sources.get(name), cache=cache,
                     requirements=list(wheel_sources.values()),
+                    overrides=(recipe.folder / OVERRIDES_IN) if (recipe.folder / OVERRIDES_IN).is_file() else None,
                 )
             else:
                 wheel = _wheel_for(pin, python, i, tmp, run, find_links)
