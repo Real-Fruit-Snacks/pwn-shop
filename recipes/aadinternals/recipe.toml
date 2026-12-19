@@ -1,0 +1,10 @@
+# Upstream has no releases: the version is the date of the pinned commit.
+version = "2025.09.30"
+build = 1
+
+# Keep the complete module, including every script, dependency and document.
+[[source]]
+url = "https://github.com/Gerenios/AADInternals/archive/13f207d9ec08761ac85d9fb1311ecb719e25add4.zip"
+size = 2110821
+sha256 = "721fb63b68cdac2791e0090ea69ad0c2b10d6cd4c0cc2c8e8789b81cf6532b30"
+to = "files/aadinternals/AADInternals-13f207d9ec08761ac85d9fb1311ecb719e25add4.zip"
