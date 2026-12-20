@@ -1,0 +1,8 @@
+version = "1.0.4"
+build = 1
+
+[[source]]
+url = "https://github.com/TheWover/DInvoke/archive/v1.0.4.zip"
+size = 54385
+sha256 = "c2c33353b791dbd926849d81183597fc49e6cc74856fad557bd1448e5eeb2b33"
+to = "files/dinvoke/DInvoke-1.0.4.zip"

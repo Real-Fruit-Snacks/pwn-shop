@@ -1,0 +1,20 @@
+schema = 2
+requires = ["python-3.13"]
+kind = "kali"
+description = "Windows driver IOCTL analysis with symbolic execution"
+tags = ["windows", "driver", "analysis", "angr"]
+upstream = "https://github.com/zeze-zeze/ioctlance"
+licence = "GPL-3.0"
+arch = "x86_64"
+examples = [
+  "ioctlance.py ./drivers",
+  "ioctlance.py -i 22201c ./driver.sys",
+  "ioctlance.py --help",
+]
+
+[[command]]
+name = "ioctlance.py"
+type = "python-script"
+script = "files/ioctlance/ioctlance-ece7aa0def1d9b8136cddeb8a32a5b4b59698539/analysis/ioctlance.py"
+
+[python]

@@ -1,0 +1,17 @@
+schema = 1
+kind = "upload"
+description = "ETW and callback research tooling as a complete source archive"
+tags = ["windows", "etw", "callbacks", "research"]
+upstream = "https://github.com/jthuraisamy/TelemetrySourcerer"
+licence = "Apache-2.0"
+arch = "x86_64"
+examples = [
+  "Expand-Archive ./TelemetrySourcerer-0.11.0.zip .",
+  "Get-Content ./TelemetrySourcerer-0.11.0/README.md",
+  "Get-ChildItem ./TelemetrySourcerer-0.11.0",
+]
+
+[[upload]]
+path = "files/telemetrysourcerer/TelemetrySourcerer-0.11.0.zip"
+as = "TelemetrySourcerer-0.11.0.zip"
+note = "Complete ETW and callback research source for Visual Studio and the Windows SDK"

@@ -1,0 +1,17 @@
+schema = 1
+kind = "upload"
+description = "Windows UAC research techniques as a complete C source archive"
+tags = ["windows", "uac", "research", "c"]
+upstream = "https://github.com/hfiref0x/UACME"
+licence = "BSD-2-Clause"
+arch = "x86_64"
+examples = [
+  "Expand-Archive ./UACME-3.7.2.zip .",
+  "Get-Content ./UACME-3.7.2/README.md",
+  "Get-Content ./UACME-3.7.2/README.md -Tail 40",
+]
+
+[[upload]]
+path = "files/uacme/UACME-3.7.2.zip"
+as = "UACME-3.7.2.zip"
+note = "Complete C source for Visual Studio 2019 or later and the Windows SDK"

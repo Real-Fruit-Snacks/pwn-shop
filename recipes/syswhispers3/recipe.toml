@@ -1,0 +1,16 @@
+# Upstream has no releases: the version is the date of the pinned commit.
+version = "2023.12.23"
+build = 1
+
+[[source]]
+url = "https://github.com/klezVirus/SysWhispers3/archive/31cfc93c9466b52ae79d60925b0b5e0a1f653b88.zip"
+size = 55569
+sha256 = "7933aa2caca11db6aebe5b77ef319626aa6c7b1244886900b4c001aaaba80cfe"
+unpack = true
+to = "files/syswhispers3"
+
+[[source]]
+url = "https://github.com/klezVirus/SysWhispers3/archive/31cfc93c9466b52ae79d60925b0b5e0a1f653b88.zip"
+size = 55569
+sha256 = "7933aa2caca11db6aebe5b77ef319626aa6c7b1244886900b4c001aaaba80cfe"
+to = "files/syswhispers3-source.zip"

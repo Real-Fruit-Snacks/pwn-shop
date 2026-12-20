@@ -1,0 +1,8 @@
+version = "3.7.2"
+build = 1
+
+[[source]]
+url = "https://github.com/hfiref0x/UACME/archive/v3.7.2.zip"
+size = 434993
+sha256 = "584286c9a6ee3ea7f64c084312b282b230aea809443dacc85845fa29d809d94e"
+to = "files/uacme/UACME-3.7.2.zip"

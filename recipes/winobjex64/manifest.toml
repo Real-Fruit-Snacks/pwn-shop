@@ -1,0 +1,17 @@
+schema = 1
+kind = "upload"
+description = "Windows Object Explorer GUI as a complete source archive"
+tags = ["windows", "kernel", "objects", "gui"]
+upstream = "https://github.com/hfiref0x/WinObjEx64"
+licence = "BSD-2-Clause"
+arch = "x86_64"
+examples = [
+  "Expand-Archive ./WinObjEx64-2.1.1.zip .",
+  "Get-Content ./WinObjEx64-2.1.1/README.md",
+  "Get-ChildItem ./WinObjEx64-2.1.1",
+]
+
+[[upload]]
+path = "files/winobjex64/WinObjEx64-2.1.1.zip"
+as = "WinObjEx64-2.1.1.zip"
+note = "Complete Windows Object Explorer source for Visual Studio 2015 or later"

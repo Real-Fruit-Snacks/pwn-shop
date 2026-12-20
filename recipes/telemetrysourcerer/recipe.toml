@@ -1,0 +1,8 @@
+version = "0.11.0"
+build = 1
+
+[[source]]
+url = "https://github.com/jthuraisamy/TelemetrySourcerer/archive/v0.11.0.zip"
+size = 49816
+sha256 = "14dc995b1a83f7dc2a932351edbb786a1ce6d5441f3e90e734814c4c9b66ef9a"
+to = "files/telemetrysourcerer/TelemetrySourcerer-0.11.0.zip"

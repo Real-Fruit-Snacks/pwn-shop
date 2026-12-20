@@ -1,0 +1,7 @@
+angr==9.2.18
+# pyvex 9.2.18 imports ConstBitStream, which bitstring 5 removes.
+bitstring==4.4.0
+# angr 9.2.18 uses pycparser.ply directly; pycparser 3 no longer exposes it.
+pycparser==2.23
+ipython==8.5.0
+ipdb==0.13.9

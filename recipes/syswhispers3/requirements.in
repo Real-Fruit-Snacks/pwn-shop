@@ -1,0 +1,2 @@
+# Upstream's script has no third-party imports; include the Python packaging runtime support.
+setuptools
