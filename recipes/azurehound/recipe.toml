@@ -1,5 +1,5 @@
 version = "3.1.6"
-build = 1
+build = 2
 
 [[source]]
 url = "https://github.com/SpecterOps/AzureHound/releases/download/v3.1.6/AzureHound_v3.1.6_windows_amd64.zip"

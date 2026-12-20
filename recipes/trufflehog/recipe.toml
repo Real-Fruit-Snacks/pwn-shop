@@ -1,5 +1,5 @@
 version = "3.100.2"
-build = 1
+build = 2
 
 [[source]]
 url = "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.2/trufflehog_3.100.2_linux_amd64.tar.gz"

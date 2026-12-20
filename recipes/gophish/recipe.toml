@@ -1,5 +1,5 @@
 version = "0.12.1"
-build = 1
+build = 2
 
 # Full upstream distribution: GoPhish reads VERSION, config.json, templates and static assets
 # relative to its working directory. launch.sh enters this directory before starting it.

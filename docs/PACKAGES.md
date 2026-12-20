@@ -192,6 +192,7 @@ Twenty-six packages are under the GPL or the LGPL, which have whoever passes a p
 - `roadtools` and `graphspy` were dependency-locked from official PyPI wheels; all three roadtools commands and GraphSpy started in offline Kali. TokenTacticsV2's complete PowerShell source archive was verified after offline installation. No Graph, tenant or PowerShell operation was run.
 - MicroBurst's module and AADInternals' complete PowerShell source archive were verified after offline installation. `pass-the-cert` used upstream's Python implementation and its help passed in offline Kali. No LDAP, certificate or PowerShell operation was run.
 - The final eight packages and the Python runtime passed offline Kali installation and startup or upload checks, followed by independent rebuild comparisons. Shhhloader, SysWhispers3, WESNG and IOCTLance answered `--help`; all five source upload archives were present. No source archive was compiled or executed and no target operation was performed.
+- Build 2 of `terraform`, `packer`, `pulumi`, `gophish`, `sharpsccm`, `azurehound`, `trufflehog`, `gitleaks` and `donut` passed package checks, independent rebuild comparisons and offline Kali installation and startup or upload checks. Their upstream files and commands are unchanged.
 
 ## Known issues
 
