@@ -1,0 +1,17 @@
+schema = 1
+kind = "upload"
+description = "Dynamic invocation library for .NET as a complete source archive"
+tags = ["dotnet", "development", "windows", "library"]
+upstream = "https://github.com/TheWover/DInvoke"
+licence = "MIT"
+arch = "x86_64"
+examples = [
+  "Expand-Archive ./DInvoke-1.0.4.zip .",
+  "Get-Content ./DInvoke-1.0.4/README.md",
+  "Get-ChildItem ./DInvoke-1.0.4",
+]
+
+[[upload]]
+path = "files/dinvoke/DInvoke-1.0.4.zip"
+as = "DInvoke-1.0.4.zip"
+note = "Complete .NET dynamic invocation source for Visual Studio projects"

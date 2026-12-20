@@ -1,0 +1,25 @@
+schema = 2
+requires = ["python-3.13"]
+kind = "both"
+description = "Header and assembly generation for direct syscall research"
+tags = ["evasion", "syscalls", "windows", "development"]
+upstream = "https://github.com/klezVirus/SysWhispers3"
+licence = "Apache-2.0"
+arch = "x86_64"
+examples = [
+  "syswhispers.py -p common -a x64 -o syscalls",
+  "syswhispers.py -p all -a x86 -o syscalls_x86",
+  "syswhispers.py --help",
+]
+
+[[command]]
+name = "syswhispers.py"
+type = "python-script"
+script = "files/syswhispers3/SysWhispers3-31cfc93c9466b52ae79d60925b0b5e0a1f653b88/syswhispers.py"
+
+[[upload]]
+path = "files/syswhispers3-source.zip"
+as = "SysWhispers3-31cfc93c9466b52ae79d60925b0b5e0a1f653b88.zip"
+note = "Complete upstream source archive for Visual Studio, MASM and MinGW projects"
+
+[python]

@@ -1,0 +1,20 @@
+schema = 2
+requires = ["python-3.13"]
+kind = "kali"
+description = "Windows patch review and vulnerability suggestions from systeminfo"
+tags = ["windows", "patch", "enum", "vulnerabilities"]
+upstream = "https://github.com/bitsadmin/wesng"
+licence = "BSD-2-Clause"
+arch = "x86_64"
+examples = [
+  "wes systeminfo.txt",
+  "wes --update",
+  "wes systeminfo.txt --muc-lookup",
+]
+
+[[command]]
+name = "wes"
+type = "python-entry"
+entry = "wes"
+
+[python]

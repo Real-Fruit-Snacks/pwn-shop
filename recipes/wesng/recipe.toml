@@ -1,0 +1,11 @@
+# Upstream has no releases: the version is the date of the pinned commit.
+version = "2026.12.11"
+build = 1
+build_from_source = ["wesng"]
+
+[[wheel_source]]
+name = "wesng"
+version = "1.0.3"
+url = "https://github.com/bitsadmin/wesng/archive/c74730cb816c0fa2cc74ff1ab93851f952d80731.zip"
+size = 7192088
+sha256 = "f3a7da82d4d55274278fbdbd25960318eea92d6e436e988addc87be862dca075"

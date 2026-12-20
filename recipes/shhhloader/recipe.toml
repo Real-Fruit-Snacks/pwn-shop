@@ -1,0 +1,15 @@
+# Upstream has no releases: the version is the date of the pinned commit.
+version = "2024.05.08"
+build = 1
+build_from_source = ["pefile"]
+
+[[source]]
+url = "https://github.com/icyguider/Shhhloader/archive/f5f1ed1cf004e49d6d10b5a98038213b467a7d0b.zip"
+size = 1159016
+sha256 = "9fbb654928fe881ca7818fd2a9b7bb3b1eecdff39ffc27391e77b04c579c2662"
+unpack = true
+to = "files/shhhloader"
+
+[source_code]
+commit = "f5f1ed1cf004e49d6d10b5a98038213b467a7d0b"
+url = "https://github.com/icyguider/Shhhloader/archive/f5f1ed1cf004e49d6d10b5a98038213b467a7d0b.zip"

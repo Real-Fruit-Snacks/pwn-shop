@@ -53,6 +53,7 @@ pwn-broker keeps a Hack The Box machine in order on Kali Linux, and its `tool in
 | `chisel` | 1.12.0 | both | `chisel`; to upload: `chisel`, `chisel.exe` | MIT |
 | `coercedpotato` | 2026.07.30 | upload | to upload: `CoercedPotato_x64.exe`, `CoercedPotato_x86.exe` | MIT |
 | `cred-spray` | 1.0.0 | kali | `cred-spray`, on `python-3.13`; minimal by default, `--full` for declared backends | MIT |
+| `dinvoke` | 1.0.4 | upload | complete .NET dynamic invocation source archive | MIT |
 | `donut` | 1.1 | both | `donut`; to upload: `donut.exe` | BSD-3-Clause |
 | `evil-winrm-py` | 1.7.0 | kali | `evil-winrm-py`, `ewp`, on `python-3.13` | MIT |
 | `git-dumper` | 1.0.9 | kali | `git-dumper`, on `python-3.13` | MIT |
@@ -62,6 +63,7 @@ pwn-broker keeps a Hack The Box machine in order on Kali Linux, and its `tool in
 | `graphspy` | 2026.11.29 | kali | `graphspy`, on `python-3.13` | BSD-3-Clause |
 | `hash-bait` | 1.0.1 | kali | `hash-bait` | MIT |
 | `impacket` | 0.13.1 | kali | the `impacket-*` commands and `ldapdomaindump`, on `python-3.13` | Apache-2.0 with additional notices |
+| `ioctlance` | 2026.06.18 | kali | `ioctlance.py`, on `python-3.13` | GPL-3.0 |
 | `juicypotato` | 0.1 | upload | to upload: `JuicyPotato.exe` | GPL-3.0 |
 | `jwt-tool` | 2.3.0 | kali | `jwt_tool`, on `python-3.13` | GPL-3.0 |
 | `kerbrute` | 1.0.3 | kali | `kerbrute` | Apache-2.0 |
@@ -98,13 +100,19 @@ pwn-broker keeps a Hack The Box machine in order on Kali Linux, and its `tool in
 | `sharphound` | 2.18.0 | upload | to upload: `SharpHound.exe` | GPL-3.0 |
 | `sharpsccm` | 2.0.14 | upload | to upload: `SharpSCCM.exe` | GPL-3.0 |
 | `shell-tunnel` | 1.4.2 | both | `shell-tunnel`; to upload: `shell-tunnel`, `shell-tunnel.exe` | GPL-3.0 |
+| `shhhloader` | 2024.05.08 | kali | `Shhhloader.py`, on `python-3.13`; optional MinGW backend | GPL-3.0 |
 | `sliver` | 1.7.9 | kali | `sliver-server`, `sliver-client` | GPL-3.0 |
 | `snaffler` | 1.0.244 | upload | to upload: `Snaffler.exe` | GPL-3.0 |
 | `sshuttle` | 2.0.0 | kali | `sshuttle`, on `python-3.13` | LGPL-2.1-or-later |
+| `syswhispers3` | 2023.12.23 | both | `syswhispers.py`, on `python-3.13`; complete source archive | Apache-2.0 |
 | `targetedkerberoast` | 2024.12.16 | kali | `targetedKerberoast`, on `python-3.13` | GPL-3.0 |
+| `telemetrysourcerer` | 0.11.0 | upload | complete ETW and callback research source archive | Apache-2.0 |
 | `terraform` | 1.17.3 | kali | `terraform` | BUSL-1.1 |
 | `tokentacticsv2` | 2026.09.13 | upload | complete PowerShell source archive | BSD-3-Clause |
 | `trufflehog` | 3.100.2 | both | `trufflehog`; to upload: `trufflehog.exe` | GPL-3.0 |
+| `uacme` | 3.7.2 | upload | complete UAC research C source archive | BSD-2-Clause |
+| `wesng` | 2026.12.11 | kali | `wes`, on `python-3.13` | BSD-2-Clause |
+| `winobjex64` | 2.1.1 | upload | complete Windows Object Explorer source archive | BSD-2-Clause |
 
 
 Kind `kali` puts a command on the machine, `upload` puts files in a folder to carry to the target, and `both` does both. A `runtime` is never installed on its own: it comes and goes with the tools that require it. A `notes` package puts nothing on PATH and nothing to upload: it is files to read in pwn-broker's note window. The published index is schema 4, so it needs pwn-broker 0.1.14 or later; an older pwn-broker refuses it and says to upgrade. `playbooks` packages each release of [pwn-playbooks](https://github.com/Real-Fruit-Snacks/pwn-playbooks), and `report` each release of [pwn-report](https://github.com/Real-Fruit-Snacks/pwn-report), which turns a box's finished or exported archive into a private report folder.
@@ -123,13 +131,14 @@ The [guide](guide.md) has the package format, the runtime, `build.py` and CI. [C
 
 ## Source code
 
-Twenty-four packages are under the GPL or the LGPL, which have whoever passes a program on say where its source is. pwn-shop hosts no source archives: each of those packages names the upstream commit its files were made from, the tag that names that commit when upstream has one, and upstream's own source archive for it. The same line is in the build's release notes and in its card, beside the zip. These are the sources of the current builds:
+Twenty-six packages are under the GPL or the LGPL, which have whoever passes a program on say where its source is. Each of those packages names the upstream commit its files were made from, the tag that names that commit when upstream has one, and upstream's own source archive for it. The same line is in the build's release notes and in its card, beside the zip. These are the sources of the current builds:
 
 | Package | Tag | Commit | Source archive |
 |---|---|---|---|
 | `ansible` | `v2.22.1` | `80598205eb5e2d462c0e84e64fb65c3241b8efa1` | <https://github.com/ansible/ansible/archive/refs/tags/v2.22.1.tar.gz> |
 | `autorecon` | none | `bf40763dcc58f547680645616b1ee4155baf2e7a` | <https://github.com/Tib3rius/AutoRecon/archive/bf40763dcc58f547680645616b1ee4155baf2e7a.zip> |
 | `azurehound` | `v3.1.6` | `bebffccae147d6c5ba76289a15742861bbbf2a7f` | <https://github.com/SpecterOps/AzureHound/archive/refs/tags/v3.1.6.tar.gz> |
+| `ioctlance` | none | `ece7aa0def1d9b8136cddeb8a32a5b4b59698539` | <https://github.com/zeze-zeze/ioctlance/archive/ece7aa0def1d9b8136cddeb8a32a5b4b59698539.zip> |
 | `juicypotato` | `v0.1` | `8a8c9d7bf0e06f50dfd2b9dc29f4c1e268c3213b` | <https://github.com/ohpe/juicy-potato/archive/refs/tags/v0.1.tar.gz> |
 | `jwt-tool` | `v2.3.0` | `3bc7407cf2222d6a821dcc19c776e5a1b1cb9a9b` | <https://github.com/ticarpi/jwt_tool/archive/refs/tags/v2.3.0.tar.gz> |
 | `krbrelayx` | none | `dd2294331affb46e1dfb5bd761b59fcfec8d5714` | <https://github.com/dirkjanm/krbrelayx/archive/dd2294331affb46e1dfb5bd761b59fcfec8d5714.zip> |
@@ -147,6 +156,7 @@ Twenty-four packages are under the GPL or the LGPL, which have whoever passes a 
 | `sharphound` | `v2.18.0` | `d82326c2a0ac068a87718c7ad7f214a4f0969c53` | <https://github.com/SpecterOps/SharpHound/archive/refs/tags/v2.18.0.tar.gz> |
 | `sharpsccm` | `v2.0.14` | `d985c6931ee4901091ee98a7c1d80faf1b3d88a2` | <https://github.com/Mayyhem/SharpSCCM/archive/refs/tags/v2.0.14.tar.gz> |
 | `shell-tunnel` | `v1.4.2` | `d60e29c9d62ecab34bf4fa00f189b910873b529d` | <https://github.com/Real-Fruit-Snacks/shell-tunnel/archive/refs/tags/v1.4.2.tar.gz> |
+| `shhhloader` | none | `f5f1ed1cf004e49d6d10b5a98038213b467a7d0b` | <https://github.com/icyguider/Shhhloader/archive/f5f1ed1cf004e49d6d10b5a98038213b467a7d0b.zip> |
 | `sliver` | `v1.7.9` | `6cf3ad78bdc6eed799186194e6f4e6fd662dcd8c` | <https://github.com/BishopFox/sliver/archive/refs/tags/v1.7.9.tar.gz> |
 | `snaffler` | `1.0.244` | `50ed78372b2cdf6df5a61cfdf6fd49c0d575331f` | <https://github.com/SnaffCon/Snaffler/archive/refs/tags/1.0.244.tar.gz> |
 | `sshuttle` | `v2.0.0` | `a25c6862ba6b51569105e3108a9caa224521f0cb` | <https://github.com/sshuttle/sshuttle/archive/refs/tags/v2.0.0.tar.gz> |
@@ -154,7 +164,7 @@ Twenty-four packages are under the GPL or the LGPL, which have whoever passes a 
 | `trufflehog` | `v3.100.2` | `1b6c76a75e7c73c7b84fab503cc15fe4d3b1a821` | <https://github.com/trufflesecurity/trufflehog/archive/refs/tags/v3.100.2.tar.gz> |
 
 
-`autorecon`, `krbrelayx`, `responder` and `targetedkerberoast` have no upstream releases and are pinned to a commit. `penelope` and `sshuttle` are wheels from PyPI whose files are byte for byte the ones at the tag. The first build of each that names its source is `autorecon` 2026.11.03 build 2, `runascs` 1.5 build 3, `shell-tunnel` 1.4.2 build 3, `sliver` 1.7.9 build 1, `targetedkerberoast` 2024.12.16 build 4, and build 2 of the other eleven; `ansible`, `krbrelayx`, `mitm6`, `pywhisker`, `responder` and `sccmhunter` name their source from build 1. The builds published before those have no such line, and were made from the same upstream files. The [guide](guide.md#source-code) has the rule and where the line is written.
+`autorecon`, `ioctlance`, `krbrelayx`, `responder`, `shhhloader` and `targetedkerberoast` have no upstream releases and are pinned to a commit. `penelope` and `sshuttle` are wheels from PyPI whose files are byte for byte the ones at the tag. The first build of each that names its source is `autorecon` 2026.11.03 build 2, `runascs` 1.5 build 3, `shell-tunnel` 1.4.2 build 3, `sliver` 1.7.9 build 1, `targetedkerberoast` 2024.12.16 build 4, and build 2 of the other eleven; `ansible`, `ioctlance`, `krbrelayx`, `mitm6`, `pywhisker`, `responder`, `sccmhunter` and `shhhloader` name their source from build 1. The builds published before those have no such line, and were made from the same upstream files. The [guide](guide.md#source-code) has the rule and where the line is written.
 
 ## Tested on
 
@@ -181,6 +191,7 @@ Twenty-four packages are under the GPL or the LGPL, which have whoever passes a 
 - `pywhisker`, `pkinit-tools` and `bofhound` were dependency-locked, built and passed `build.py check`; all three tools and all three PKINITtools commands started in offline Kali. No Kerberos, LDAP or other target operation was performed.
 - `roadtools` and `graphspy` were dependency-locked from official PyPI wheels; all three roadtools commands and GraphSpy started in offline Kali. TokenTacticsV2's complete PowerShell source archive was verified after offline installation. No Graph, tenant or PowerShell operation was run.
 - MicroBurst's module and AADInternals' complete PowerShell source archive were verified after offline installation. `pass-the-cert` used upstream's Python implementation and its help passed in offline Kali. No LDAP, certificate or PowerShell operation was run.
+- The final eight packages and the Python runtime passed offline Kali installation and startup or upload checks, followed by independent rebuild comparisons. Shhhloader, SysWhispers3, WESNG and IOCTLance answered `--help`; all five source upload archives were present. No source archive was compiled or executed and no target operation was performed.
 
 ## Known issues
 
@@ -200,6 +211,8 @@ Twenty-four packages are under the GPL or the LGPL, which have whoever passes a 
 - `pkinit-tools` builds the pinned `oscrypto` commit that accepts multi-digit OpenSSL versions; the PyPI release's version regex rejected Ubuntu's OpenSSL 3.0.13. Its checks start all three commands but request no Kerberos tickets.
 - `roadtools` and `graphspy` use official PyPI wheels. Their checks start the commands but run no Graph or tenant operation and do not open a browser session. `tokentacticsv2` is a complete PowerShell source archive and was not executed.
 - `microburst` and `aadinternals` are PowerShell source packages and were not executed. `pass-the-cert` uses upstream's Python implementation with locked dependencies; its C# project was not built because it depends on Windows-only COM interop. Its help check runs no LDAP operation.
+- `shhhloader`, `syswhispers3`, `wesng` and `ioctlance` had their installed commands started with `--help`; no payload generation, syscall generation, patch analysis or driver analysis was performed. Shhhloader's optional MinGW backend was not installed by the minimal check. IOCTLance pins `bitstring` 4.4.0 and `pycparser` 2.23 for its angr/pyvex stack.
+- The UACME, DInvoke, WinObjEx64, TelemetrySourcerer and SysWhispers3 upload archives were checked for integrity and presence after offline installation. They were not compiled or executed, and no target operation was performed.
 - `responder` and `mitm6` use the hash-pinned `netifaces-plus` wheel for the compatible `netifaces` module because upstream `netifaces` has no CPython 3.13 Linux wheel. Their checks, and those for `krbrelayx`, cover installation and command startup only, not live poisoning, relay or coercion.
 - `evil-winrm-py` is not a drop-in replacement for Ruby Evil-WinRM: it uses `--ssl` rather than `-S` and has no `-s` or `-e` directory options. Its Kerberos extra is not bundled because `gssapi` has no compatible Python 3.13 Linux wheel and needs a native build. Kali's Ruby `evil-winrm` remains separate.
 - `penelope` 0.21.0 fixes the session-archive path traversal, and `--oscp-safe` disables Meterpreter, Traitor and ngrok, but this release still starts its local MCP socket unconditionally. It is therefore a general lab/CTF package, not an OSCP-approved profile; use Kali's nc, ncat or socat for the basic OSCP shell workflow.

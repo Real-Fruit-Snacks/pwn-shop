@@ -1,0 +1,8 @@
+version = "2.1.1"
+build = 1
+
+[[source]]
+url = "https://github.com/hfiref0x/WinObjEx64/archive/v2.1.1.zip"
+size = 2264063
+sha256 = "d10980756a598b89b99c8605904c4eb81ec6738fcdb6a7a6c7368b6c52422483"
+to = "files/winobjex64/WinObjEx64-2.1.1.zip"
