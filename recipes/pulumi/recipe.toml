@@ -1,5 +1,5 @@
 version = "3.281.0"
-build = 1
+build = 2
 
 [[source]]
 url = "https://github.com/pulumi/pulumi/releases/download/v3.281.0/pulumi-v3.281.0-linux-x64.tar.gz"

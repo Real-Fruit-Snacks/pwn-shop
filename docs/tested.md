@@ -199,6 +199,11 @@ Everything the packages, `build.py` and `fetch.sh` have been run on, with the co
 - All eight final packages and the runtime passed independent rebuild comparisons with `build.py compare`; the final catalog and both output sets passed `build.py check`.
 - The final complete shop unit suite passed on Windows 11: 1894 passed, 22 skipped, warnings treated as errors. The first run had one failure for DInvoke's description beginning with `.NET` rather than an uppercase letter; the manifest was corrected, its package was rebuilt and compared, and the complete suite and offline checks passed again.
 
+## Metadata normalization, 2026-12-20
+
+- Build 2 of `terraform`, `packer`, `pulumi`, `gophish`, `sharpsccm`, `azurehound`, `trufflehog`, `gitleaks` and `donut` passed `build.py check`, independent `build.py compare` checks and offline Kali installation and startup or upload checks. Their upstream versions, files and commands are unchanged; only the package build numbers and catalog tags changed.
+- The complete shop suite passed again on Windows 11: 1894 passed, 22 skipped, warnings treated as errors. No target operation was performed.
+
 ## Known limits
 
 - The index and the packages are not signed. The SHA-256 values in the index are the only check, and they catch a corrupted or swapped zip. They do not prove who published the index.
