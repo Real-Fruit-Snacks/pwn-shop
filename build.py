@@ -2600,7 +2600,7 @@ def validate(zip_path: Path, *, file_name: str | None = None) -> None:
             actual = file_name or zip_path.name
             if actual != expected:
                 raise BuildError(f"the file is named {actual}, the manifest says {expected}")
-            for bare, i in seen.items():
+            for i in seen.values():
                 if not i.is_dir():
                     _check_size(zf, i)
     except (zipfile.BadZipFile, OSError) as exc:

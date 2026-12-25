@@ -45,6 +45,12 @@ jobs:
           done
       - name: shellcheck
         run: shellcheck fetch.sh .github/scripts/kali-packages.sh
+      - name: ruff
+        # the rules are in pyproject.toml and look for faults, not style; the version is fixed, so
+        # a new release's rules cannot fail a push that changed nothing
+        run: |
+          python -m pip install --quiet ruff==0.17.8
+          ruff check .
       - name: Compile
         run: python -m py_compile build.py .github/scripts/install-check.py .github/scripts/package-changes.py tools/runtime-licence.py tools/upstream-drift.py
 

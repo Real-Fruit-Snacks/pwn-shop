@@ -16,7 +16,7 @@ python3 -m venv .venv
 .venv/bin/python -m pytest -q -W error
 ```
 
-The tests need no network and do not import pwn-broker. CI runs them on Python 3.11, 3.12, 3.13 and 3.14, checks `fetch.sh` and `.github/scripts/kali-packages.sh` with `sh -n`, `dash -n` and `shellcheck`, then builds every package and installs it with pwn-broker's own code: on Ubuntu, and then inside the Kali image with the container's network off. Nothing is published until both pass. Build on Linux. Antivirus on a Windows machine removes several upstream files while a build runs.
+The tests need no network and do not import pwn-broker. CI runs them on Python 3.11, 3.12, 3.13 and 3.14, checks `fetch.sh` and `.github/scripts/kali-packages.sh` with `sh -n`, `dash -n` and `shellcheck`, and the Python files with `ruff check .` (0.17.8, with the rules in `pyproject.toml`, which look for faults, not style), then builds every package and installs it with pwn-broker's own code: on Ubuntu, and then inside the Kali image with the container's network off. Nothing is published until both pass. Build on Linux. Antivirus on a Windows machine removes several upstream files while a build runs.
 
 The README panel (`docs/assets/panel-{dark,light}.svg`) is drawn by `docs/art/make-panel.py` from the kerbrute recipe; change the script and re-run it rather than editing the SVGs. CI checks they match:
 

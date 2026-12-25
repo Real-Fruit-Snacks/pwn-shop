@@ -240,7 +240,7 @@ Some versions are dates rather than upstream release numbers: `targetedkerberoas
 
 CI runs on pushes to `main` and on pull requests. A push run is never cancelled, so a later push cannot stop an earlier one half way through publishing; a pull request run gives way to a newer one. It can also be started by hand (Actions, `ci`, Run workflow), which runs every job. The jobs:
 
-- `lint`: `fetch.sh` and `.github/scripts/kali-packages.sh` under `sh -n`, `dash -n` and `shellcheck`, and the Python files compiled.
+- `lint`: `fetch.sh` and `.github/scripts/kali-packages.sh` under `sh -n`, `dash -n` and `shellcheck`, and the Python files under `ruff check` and compiled.
 - `test`: the unit tests on Python 3.11, 3.12, 3.13 and 3.14, with warnings treated as errors. They need no network and no pwn-broker.
 - `art` (README panel): `docs/art/make-panel.py` run again, a failure if the SVG files differ from the committed ones, and the panel's unit test, which skips in `test` because that job does not install `fonttools`.
 - `changes`: whether the run needs `packages`, `rebuild`, `kali` and `publish`. It does not when nothing but the documentation or the tests changed since the last push run that passed (for a pull request, since the branch it would be merged into); those four are then skipped. A build with no release, or a commit it cannot compare with, always needs them. `.github/scripts/package-changes.py` decides, and names what it leaves out, so a new kind of file counts.
