@@ -4,3 +4,8 @@ markupsafe>=3.0.4,<4
 cffi>=2.1.1,<3
 cryptography>=51.0.1,<52
 pyopenssl>=26.5.1,<27
+# BOFHound imports none of these three itself; its limits stop short of the releases that fix
+# their published advisories, and impacket, ldap3 and bloodhound accept these versions.
+pyasn1>=0.6.5,<0.7
+flask>=3.1.3,<4
+werkzeug>=3.1.9,<4

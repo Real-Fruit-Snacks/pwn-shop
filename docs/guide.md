@@ -184,7 +184,7 @@ A Python package that upstream does not publish to PyPI can use a `[[wheel_sourc
 
 When the tool's own metadata would otherwise resolve a Git dependency at a moving branch, `overrides.in` supplies the same pinned archive URLs to `uv`. The committed `requirements.lock` still contains only ordinary `name==version` lines with hashes. When a built wheel's `Requires-Dist` names one of those direct Git dependencies, the builder rewrites just that entry to the exact bundled version and updates `RECORD`; source code is not changed. NetExec uses this for its four custom Git dependencies.
 
-Plain version constraints in `overrides.in`, such as `markupsafe>=3.0.4,<4`, are also applied to a source-built wheel's `Requires-Dist` entries, with any original environment marker preserved. This keeps the wheel's metadata consistent with the locked wheels when an older package cannot use the runtime's dependency versions. BOFHound uses this for MarkupSafe, CFFI, cryptography and pyOpenSSL; its own source is unchanged.
+Plain version constraints in `overrides.in`, such as `markupsafe>=3.0.4,<4`, are also applied to a source-built wheel's `Requires-Dist` entries, with any original environment marker preserved. This keeps the wheel's metadata consistent with the locked wheels when an older package cannot use the runtime's dependency versions. BOFHound uses this for MarkupSafe, CFFI, cryptography, pyOpenSSL, pyasn1, Flask and Werkzeug, and cred-spray for pyasn1; their own source is unchanged.
 
 ## .NET source builds
 
