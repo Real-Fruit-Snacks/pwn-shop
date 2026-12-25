@@ -136,3 +136,7 @@ Changed on 2026-12-19:
 Changed on 2026-12-20:
 
 - Build 2 of `terraform`, `packer`, `pulumi`, `gophish`, `sharpsccm`, `azurehound`, `trufflehog`, `gitleaks` and `donut` normalizes their catalog tags. Their upstream versions, files and commands are unchanged. All nine passed package checks, independent rebuild comparisons and offline Kali installation and startup or upload checks. The catalog remains at 73 recipes; the superseded build-1 releases are withdrawn.
+
+Changed on 2026-12-25:
+
+- `report` moves to 0.1.3, built from pwn-report v0.1.3's sdist, with the SHA-256 in that release's `SHA256SUMS.txt`: `report.html` opens in a dark or a light page, its contents stay beside the report on a wide screen, and long paths and digests wrap.

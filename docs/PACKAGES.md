@@ -89,7 +89,7 @@ pwn-broker keeps a Hack The Box machine in order on Kali Linux, and its `tool in
 | `pypykatz` | 0.6.13 | kali | `pypykatz`, on `python-3.13` | MIT |
 | `python-3.13` | 3.13.18 | runtime | nothing on PATH; the Python that the Python tools run on | PSF-2.0 and others (see its `LICENSE`) |
 | `pywhisker` | 1.0.0 | kali | `pywhisker`, on `python-3.13` | GPL-3.0 |
-| `report` | 0.1.2 | kali | `pwn-report`, on `python-3.13` | MIT |
+| `report` | 0.1.3 | kali | `pwn-report`, on `python-3.13` | MIT |
 | `responder` | 2026.06.10 | kali | `responder` (needs root), on `python-3.13` | GPL-3.0 |
 | `roadtools` | 2026.12.18 | kali | `roadrecon`, `roadrecon-gui`, `roadtx`, on `python-3.13` | MIT |
 | `roguepotato` | 1.0 | upload | to upload: `RoguePotato.exe`, `RogueOxidResolver.exe` | GPL-3.0 |
