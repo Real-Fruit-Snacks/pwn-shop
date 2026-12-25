@@ -44,3 +44,5 @@ Use the [security policy](SECURITY.md) for sensitive reports.
 ## License
 
 [MIT](LICENSE) for this repository's code; each package carries its upstream tool's licence. Not affiliated with upstream projects.
+
+Many of these are offensive security tools. Use them only on systems you own or have written permission to test.
