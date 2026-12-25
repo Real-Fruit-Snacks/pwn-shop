@@ -43,7 +43,7 @@ jobs:
       - name: shellcheck
         run: shellcheck fetch.sh .github/scripts/kali-packages.sh
       - name: Compile
-        run: python -m py_compile build.py .github/scripts/install-check.py tools/runtime-licence.py
+        run: python -m py_compile build.py .github/scripts/install-check.py tools/runtime-licence.py tools/upstream-drift.py
 
   test:
     # The unit tests need no network and no pwn-broker. build.py needs 3.11 or later.

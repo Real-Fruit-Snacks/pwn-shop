@@ -1,0 +1,32 @@
+name: upstream
+
+# Which recipes are behind their upstream's latest release, in the run's summary. Weekly, because
+# upstreams release without this repo changing. It only reports: a recipe moves by hand, with its
+# new size and SHA-256 checked.
+on:
+  schedule:
+    - cron: '53 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  releases:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Compare with upstream
+        # the token only raises the number of requests GitHub answers; it can read this repo alone
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/upstream-drift.py | tee -a "$GITHUB_STEP_SUMMARY"
