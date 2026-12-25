@@ -20,7 +20,6 @@ from pathlib import Path
 # folders and files that build.py, the install check and the publish job never read
 LEFT_OUT_FOLDERS = ("docs/", "tests/", ".github/ISSUE_TEMPLATE/")
 LEFT_OUT_FILES = {
-    ".gitattributes",
     ".gitignore",
     ".github/pull_request_template.md",
     "CHANGELOG.md",

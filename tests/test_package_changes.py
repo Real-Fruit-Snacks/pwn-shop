@@ -77,7 +77,7 @@ def test_a_change_to_the_documentation_alone_needs_no_packages(script, shop):
 @pytest.mark.parametrize("path", [
     "recipes/tool/recipe.toml", "recipes/new/LICENSE", "build.py", "ci-requirements.txt",
     "fetch.sh", "global.json", "tools/runtime-licence.py", ".github/workflows/ci.yml",
-    ".github/scripts/install-check.py", "a-new-kind-of-file",
+    ".github/scripts/install-check.py", ".gitattributes", "a-new-kind-of-file",
 ])
 def test_every_other_file_counts(script, path):
     assert script.counts(path)
