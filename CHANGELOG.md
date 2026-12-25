@@ -141,3 +141,4 @@ Changed on 2026-12-25:
 
 - `report` moves to 0.1.3, built from pwn-report v0.1.3's sdist, with the SHA-256 in that release's `SHA256SUMS.txt`: `report.html` opens in a dark or a light page, its contents stay beside the report on a wide screen, and long paths and digests wrap.
 - Build 3 of `cred-spray` and build 2 of `bofhound` raise `pyasn1` to 0.6.5, and `bofhound` also Flask to 3.1.3 and Werkzeug to 3.1.9, which takes in the fixes for 24 published advisories. Neither tool imports any of the three itself, and the packages that do accept these versions; each recipe's `overrides.in` says so, and the built wheel's metadata matches. The tools' own versions and sources are unchanged.
+- A weekly `advisories` workflow runs osv-scanner over every recipe's `requirements.lock` and fails on a published advisory that recipe does not list. The 37 that stay, each held by a limit upstream sets, are in `recipes/<tool>/osv-scanner.toml` with the reason.

@@ -1,0 +1,6 @@
+# Published advisories this recipe's lock keeps, each held by a limit upstream sets.
+# .github/workflows/advisories.yml fails on any other. Drop a row once its limit is gone.
+
+[[IgnoredVulns]]
+id = "GHSA-r374-rxx8-8654"
+reason = "paramiko 4.0.0, severity 3.4: cred-spray 1.0.0 requires paramiko<5, and uses it itself"

@@ -1,0 +1,26 @@
+# Published advisories this recipe's lock keeps, each held by a limit upstream sets.
+# .github/workflows/advisories.yml fails on any other. Drop a row once its limit is gone.
+
+[[IgnoredVulns]]
+id = "GHSA-537c-gmf6-5ccf"
+reason = "cryptography 44.0.2, severity 7.5: bloodyAD 2.5.7 requires cryptography==44.0.2"
+
+[[IgnoredVulns]]
+id = "GHSA-g6cj-pr64-35w5"
+reason = "cryptography 44.0.2, severity 8.2: bloodyAD 2.5.7 requires cryptography==44.0.2"
+
+[[IgnoredVulns]]
+id = "GHSA-jwv3-5hgf-82ww"
+reason = "cryptography 44.0.2, severity 8.7: bloodyAD 2.5.7 requires cryptography==44.0.2"
+
+[[IgnoredVulns]]
+id = "GHSA-m959-cc7f-wv43"
+reason = "cryptography 44.0.2, severity 5.3: bloodyAD 2.5.7 requires cryptography==44.0.2"
+
+[[IgnoredVulns]]
+id = "GHSA-r6ph-v2qm-q3c2"
+reason = "cryptography 44.0.2, severity 8.2: bloodyAD 2.5.7 requires cryptography==44.0.2"
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-3554"
+reason = "cryptography 44.0.2, severity 6.9: bloodyAD 2.5.7 requires cryptography==44.0.2"

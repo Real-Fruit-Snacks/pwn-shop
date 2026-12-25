@@ -1,0 +1,10 @@
+# Published advisories this recipe's lock keeps, each held by a limit upstream sets.
+# .github/workflows/advisories.yml fails on any other. Drop a row once its limit is gone.
+
+[[IgnoredVulns]]
+id = "GHSA-29gw-9793-fvw7"
+reason = "ipython 8.5.0, severity 4.5: upstream pins ipython==8.5.0"
+
+[[IgnoredVulns]]
+id = "PYSEC-2021-868"
+reason = "unicorn 1.0.2rc4, severity not scored: angr 9.2.18 requires unicorn==1.0.2rc4"

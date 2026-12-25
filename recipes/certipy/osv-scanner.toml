@@ -1,0 +1,50 @@
+# Published advisories this recipe's lock keeps, each held by a limit upstream sets.
+# .github/workflows/advisories.yml fails on any other. Drop a row once its limit is gone.
+
+[[IgnoredVulns]]
+id = "GHSA-537c-gmf6-5ccf"
+reason = "cryptography 42.0.8, severity 7.5: certipy-ad 5.1.0 requires cryptography~=42.0.8"
+
+[[IgnoredVulns]]
+id = "GHSA-79v4-65xg-pq4g"
+reason = "cryptography 42.0.8, severity not scored: certipy-ad 5.1.0 requires cryptography~=42.0.8"
+
+[[IgnoredVulns]]
+id = "GHSA-h4gh-qq45-vh27"
+reason = "cryptography 42.0.8, severity not scored: certipy-ad 5.1.0 requires cryptography~=42.0.8"
+
+[[IgnoredVulns]]
+id = "GHSA-jwv3-5hgf-82ww"
+reason = "cryptography 42.0.8, severity 8.7: certipy-ad 5.1.0 requires cryptography~=42.0.8"
+
+[[IgnoredVulns]]
+id = "GHSA-m959-cc7f-wv43"
+reason = "cryptography 42.0.8, severity 5.3: certipy-ad 5.1.0 requires cryptography~=42.0.8"
+
+[[IgnoredVulns]]
+id = "GHSA-r6ph-v2qm-q3c2"
+reason = "cryptography 42.0.8, severity 8.2: certipy-ad 5.1.0 requires cryptography~=42.0.8"
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-3554"
+reason = "cryptography 42.0.8, severity 6.9: certipy-ad 5.1.0 requires cryptography~=42.0.8"
+
+[[IgnoredVulns]]
+id = "GHSA-45c3-73f7-pv4m"
+reason = "dnspython 2.7.0, severity 7.5: certipy-ad 5.1.0 requires dnspython~=2.7.0"
+
+[[IgnoredVulns]]
+id = "GHSA-vvf4-9x63-8xvv"
+reason = "dnspython 2.7.0, severity 7.5: certipy-ad 5.1.0 requires dnspython~=2.7.0"
+
+[[IgnoredVulns]]
+id = "GHSA-5pwr-322w-8jr4"
+reason = "pyopenssl 25.1.0, severity 9.8: every fixed pyOpenSSL needs cryptography 46 or later, and certipy-ad 5.1.0 requires ~=42.0.8"
+
+[[IgnoredVulns]]
+id = "GHSA-vp96-hxj8-p424"
+reason = "pyopenssl 25.1.0, severity 5.3: every fixed pyOpenSSL needs cryptography 46 or later, and certipy-ad 5.1.0 requires ~=42.0.8"
+
+[[IgnoredVulns]]
+id = "GHSA-gc5v-m9x4-r6x2"
+reason = "requests 2.32.5, severity 5.5: certipy-ad 5.1.0 requires requests~=2.32.3"

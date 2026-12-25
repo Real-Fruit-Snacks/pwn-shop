@@ -1,0 +1,10 @@
+# Published advisories this recipe's lock keeps, each held by a limit upstream sets.
+# .github/workflows/advisories.yml fails on any other. Drop a row once its limit is gone.
+
+[[IgnoredVulns]]
+id = "GHSA-r77w-qph3-7vf8"
+reason = "graphql-core 3.2.6, severity 7.5: mythic 0.2.11 requires gql==3.5.3, which requires graphql-core<3.2.7"
+
+[[IgnoredVulns]]
+id = "GHSA-vj8h-fx38-h3vc"
+reason = "graphql-core 3.2.6, severity 7.5: mythic 0.2.11 requires gql==3.5.3, which requires graphql-core<3.2.7"
