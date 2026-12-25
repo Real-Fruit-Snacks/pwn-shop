@@ -202,7 +202,7 @@ def crafted_zip(entries: list[tuple]) -> bytes:
 
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-        for name, data, mode, flags in entries:
+        for name, data, mode, _flags in entries:
             info = zipfile.ZipInfo("placeholder", (1980, 1, 1, 0, 0, 0))
             info.filename = name
             info.create_system = 3
@@ -1540,7 +1540,7 @@ def test_commands_run_with_a_clean_environment_and_a_timeout(tmp_path, net, monk
     build.collect_wheels(r, staged_dir(tmp_path), run=fake)
     build.lock(r, run=fake)
     assert [c[0] for c in fake.calls] == [sys.executable, "uv"]
-    for cmd, env, timeout in zip(fake.calls, fake.envs, fake.timeouts):
+    for cmd, env, timeout in zip(fake.calls, fake.envs, fake.timeouts, strict=True):
         assert timeout == build.COMMAND_TIMEOUT == 900
         assert env["PWN_KEEP"] == "yes"
         extra = {k for k in env if k.upper().startswith(("PIP_", "UV_"))}
