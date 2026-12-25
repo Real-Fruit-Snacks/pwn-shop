@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # by hand: every job, whatever changed since the last run
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,7 +15,8 @@ concurrency:
   # A push run is never cancelled, so a later push cannot stop an earlier one half way through
   # publishing. GitHub keeps one pending run per group, though: of three quick pushes the
   # middle one is dropped. Nothing is lost, because the next run publishes every build that
-  # has no release. A pull request run gives way to a newer one.
+  # has no release, and compares with the last run that passed, not with the push before it.
+  # A pull request run gives way to a newer one.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
@@ -43,7 +46,7 @@ jobs:
       - name: shellcheck
         run: shellcheck fetch.sh .github/scripts/kali-packages.sh
       - name: Compile
-        run: python -m py_compile build.py .github/scripts/install-check.py tools/runtime-licence.py tools/upstream-drift.py
+        run: python -m py_compile build.py .github/scripts/install-check.py .github/scripts/package-changes.py tools/runtime-licence.py tools/upstream-drift.py
 
   test:
     # The unit tests need no network and no pwn-broker. build.py needs 3.11 or later.
@@ -93,6 +96,50 @@ jobs:
           python -m pip install --quiet --require-hashes -r ci-requirements.txt
           python -m pytest -q -W error tests/test_panel.py
 
+  changes:
+    # Whether this run needs the four jobs below that build, install, compare and publish the
+    # packages: a change to the documentation or the tests alone does not. A push is compared
+    # with the last commit whose push run passed, so what a dropped or failed run left untested
+    # still counts; a pull request with the branch it would be merged into. A run started by
+    # hand has nothing to compare with, and package-changes.py answers yes to that.
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      packages: ${{ steps.decide.outputs.packages }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Install
+        run: python -m pip install --require-hashes -r ci-requirements.txt
+      - name: Compare with the last run that passed
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          case "$EVENT" in
+            pull_request)
+              base="$(git rev-parse 'HEAD^1')" ;;
+            push)
+              base="$(gh api "repos/$GH_REPO/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" \
+                --jq '.workflow_runs[0].head_sha // empty')" ;;
+            *)
+              base="" ;;
+          esac
+          python build.py plan > plan.txt
+          gh api --paginate "repos/$GH_REPO/releases?per_page=100" \
+            --jq '.[] | select(.draft | not) | .tag_name' > releases.txt
+          python .github/scripts/package-changes.py "$base" plan.txt releases.txt
+
   packages:
     # Each Python builds or downloads every package and installs it with pwn-broker's own code,
     # a tool after the runtime it requires. Nothing in the build proves that a Python tool's
@@ -100,6 +147,8 @@ jobs:
     # runs on its runtime, not on the Python of the leg, so the legs no longer test the tools
     # under three Pythons: they show that pwn-broker, which runs on the machine's own Python,
     # installs a tool and its runtime whichever of these it runs on.
+    needs: changes
+    if: needs.changes.outputs.packages == 'true'
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -107,6 +156,7 @@ jobs:
         python: ['3.12', '3.13', '3.14']
     outputs:
       dist: ${{ steps.sums.outputs.dist }}
+      published: ${{ steps.sums.outputs.published }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -166,17 +216,17 @@ jobs:
       - name: Check
         run: python build.py check
       - name: Record the packages' SHA-256
-        # Before everything below that runs code CI does not pin: the rebuild of each published
-        # package, which runs a build_from_source recipe's unhashed build tools; pwn-broker's
-        # install, which takes its dependencies from PyPI; and the install check, which starts
-        # every packaged tool. Any of them could change dist/. (A new build of a recipe with
-        # build_from_source has already run its build tools above; that cannot be avoided, since
-        # their output is the package.)
-        # publish and the kali job refuse a dist/ whose files do not give this one SHA-256. It is
-        # kept twice: as this step's output, which the steps after it cannot set again, and as an
-        # artifact of its own, uploaded with dist/. Both must agree, so replacing one is not
-        # enough; code on this runner with root could still reach both. Only this leg sets the
-        # output, and a leg that sets none leaves another's as it is.
+        # Before everything below that runs code CI does not pin: pwn-broker's install, which
+        # takes its dependencies from PyPI, and the install check, which starts every packaged
+        # tool. Either could change dist/. (A new build of a recipe with build_from_source has
+        # already run its build tools above; that cannot be avoided, since their output is the
+        # package.)
+        # The rebuild, kali and publish jobs refuse a dist/ whose files do not give this one
+        # SHA-256. It is kept twice: as this step's output, which the steps after it cannot set
+        # again, and as an artifact of its own, uploaded with dist/. Both must agree, so
+        # replacing one is not enough; code on this runner with root could still reach both. Only
+        # this leg sets the outputs, and a leg that sets none leaves another's as it is.
+        # published names the packages that came from a release, for the rebuild job.
         if: matrix.python == '3.13'
         id: sums
         run: |
@@ -185,7 +235,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/dist-sha256"
           sums="$(cd dist && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
           echo "$sums" > "$RUNNER_TEMP/dist-sha256/dist.sha256"
-          echo "dist=$sums" >> "$GITHUB_OUTPUT"
+          {
+            echo "dist=$sums"
+            echo "published<<END"
+            cat published.txt
+            echo "END"
+          } >> "$GITHUB_OUTPUT"
       - name: Keep the packages' SHA-256
         if: matrix.python == '3.13'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -196,9 +251,9 @@ jobs:
           retention-days: 7
       - name: Keep the packages for publish
         # One leg's files are published, after the kali job has installed them, and they are
-        # kept here, before the rebuilds, pwn-broker's install and the install check. A Python
-        # tool's wheels are for its runtime's series whichever Python runs the build, and the
-        # zip is built the same way on each.
+        # kept here, before pwn-broker's install and the install check. A Python tool's wheels
+        # are for its runtime's series whichever Python runs the build, and the zip is built the
+        # same way on each.
         if: matrix.python == '3.13'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -235,36 +290,6 @@ jobs:
           done < plan.txt
           python build.py index "$cards" --base-url "$BASE_URL" --out "$RUNNER_TEMP/index.toml" </dev/null
           echo "ok    the index of every release and each new build can be written"
-      - name: Build each published package again and compare
-        # Into fresh/, one tool at a time, and the card of that build must equal the published
-        # card: a recipe that changed without its build number going up fails here.
-        # --skip-index, because fresh/ is never an index: a tool is rebuilt there without the
-        # runtime it requires. If the rebuild cannot fetch an upstream file (build.py exits 3),
-        # that tool gets a warning and its published zip is still tested; any other failure,
-        # and any difference, fails the job. It comes after the packages are kept and holds no
-        # token, because rebuilding a recipe with build_from_source runs unhashed build tools.
-        run: |
-          set -eu
-          mkdir -p fresh
-          while read -r tool tag file; do
-            card="${file%.zip}.toml"
-            if python build.py build "$tool" --out fresh --skip-index </dev/null 2> "rebuild-$tool.err"; then
-              status=0
-            else
-              status=$?
-            fi
-            cat "rebuild-$tool.err" >&2
-            if [ "$status" -eq 0 ]; then
-              python build.py compare "fresh/$card" "dist/$card" "fresh/$file" "dist/$file" </dev/null
-              echo "ok    $tag rebuilt and equal to the published build"
-            elif [ "$status" -eq 3 ]; then
-              echo "::warning title=$tool::$tag cannot be rebuilt: an upstream file is gone or no longer matches the recipe. The published zip is still tested."
-              echo "warn  $tag cannot be rebuilt; testing the published zip only"
-            else
-              echo "fail  $tag: the rebuild failed with exit status $status" >&2
-              exit 1
-            fi
-          done < published.txt
       - name: Check out pwn-broker
         # pwn-broker is public, so no key is needed. vars.PWN_BROKER_REF names a branch of
         # pwn-broker while a change needs both repositories; without it, main is checked out.
@@ -299,6 +324,85 @@ jobs:
           "$RUNNER_TEMP/broker/bin/python" -m pip install --quiet ./pwn-broker
       - name: Install each package and start its commands
         run: '"$RUNNER_TEMP/broker/bin/python" .github/scripts/install-check.py dist'
+
+  rebuild:
+    # Each published package built again from its recipe, once: the build does not depend on the
+    # Python that runs it. It runs beside the kali job, on a runner of its own, so nothing it
+    # starts can reach the packages that are published. publish waits for it.
+    needs: packages
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '9.0.320'
+      - name: Install
+        run: python -m pip install --require-hashes -r ci-requirements.txt
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-sha256
+          path: ${{ runner.temp }}/dist-sha256
+      - name: Check the packages are the ones built
+        # the SHA-256 the packages job recorded before pwn-broker's install and the install check,
+        # as its output and as its artifact: both must be there and both must agree
+        env:
+          OUTPUT: ${{ needs.packages.outputs.dist }}
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          WANT="$(cat "$RUNNER_TEMP/dist-sha256/dist.sha256")"
+          got="$(cd dist && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
+          if [ -z "$WANT" ] || [ "$WANT" != "$OUTPUT" ] || [ "$got" != "$WANT" ]; then
+            echo "fail  dist/ is not what the packages job built (output ${OUTPUT:-nothing}, artifact ${WANT:-nothing}, got $got)" >&2
+            exit 1
+          fi
+          echo "ok    dist/ is what the packages job built"
+      - name: Build each published package again and compare
+        # Into fresh/, one tool at a time, and the card of that build must equal the published
+        # card: a recipe that changed without its build number going up fails here.
+        # --skip-index, because fresh/ is never an index: a tool is rebuilt there without the
+        # runtime it requires. If the rebuild cannot fetch an upstream file (build.py exits 3),
+        # that tool gets a warning and its published zip is still tested; any other failure,
+        # and any difference, fails the job. It holds no token, because rebuilding a recipe with
+        # build_from_source runs unhashed build tools.
+        env:
+          PUBLISHED: ${{ needs.packages.outputs.published }}
+        run: |
+          set -eu
+          mkdir -p fresh
+          if [ -n "$PUBLISHED" ]; then
+            printf '%s\n' "$PUBLISHED" > published.txt
+          else
+            : > published.txt
+          fi
+          while read -r tool tag file; do
+            card="${file%.zip}.toml"
+            if python build.py build "$tool" --out fresh --skip-index </dev/null 2> "rebuild-$tool.err"; then
+              status=0
+            else
+              status=$?
+            fi
+            cat "rebuild-$tool.err" >&2
+            if [ "$status" -eq 0 ]; then
+              python build.py compare "fresh/$card" "dist/$card" "fresh/$file" "dist/$file" </dev/null
+              echo "ok    $tag rebuilt and equal to the published build"
+            elif [ "$status" -eq 3 ]; then
+              echo "::warning title=$tool::$tag cannot be rebuilt: an upstream file is gone or no longer matches the recipe. The published zip is still tested."
+              echo "warn  $tag cannot be rebuilt; testing the published zip only"
+            else
+              echo "fail  $tag: the rebuild failed with exit status $status" >&2
+              exit 1
+            fi
+          done < published.txt
 
   kali:
     # Each recipe's current build, as the packages job left it, installed inside the official
@@ -386,11 +490,12 @@ jobs:
         run: docker rm -f kali || true
 
   publish:
-    # Main only, after every other job: lint, the tests, the README panel, the install check
-    # and the install in Kali. It uploads what the packages job installed, not a second build.
-    # A run waits for the one before it and never cancels it.
-    needs: [lint, test, art, packages, kali]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Main only, after every other job: lint, the tests, the README panel, the install check,
+    # the rebuilds and the install in Kali. It uploads what the packages job installed, not a
+    # second build, and is skipped with that job when nothing a package is made of changed. A
+    # run waits for the one before it and never cancels it.
+    needs: [lint, test, art, packages, rebuild, kali]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -510,3 +615,23 @@ jobs:
             gh release upload index index.toml --clobber </dev/null
             echo "ok    index.toml replaced"
           fi
+
+  result:
+    # One name for the whole run, for a rule on main that requires it. A job that was skipped
+    # counts as passed there, and kali is skipped when packages fails, so requiring the jobs
+    # one by one would let that through; the packages legs do not even report under their own
+    # names when they are skipped.
+    if: always()
+    needs: [lint, test, art, changes, packages, rebuild, kali]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Every job passed or was not needed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          case " $RESULTS " in
+            *" failure "* | *" cancelled "*)
+              echo "fail  a job this run needs did not pass: $RESULTS" >&2
+              exit 1 ;;
+          esac
+          echo "ok    $RESULTS"
