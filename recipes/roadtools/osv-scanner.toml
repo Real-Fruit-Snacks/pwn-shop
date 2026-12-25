@@ -1,0 +1,6 @@
+# Published advisories this recipe's lock keeps, each held by a limit upstream sets.
+# .github/workflows/advisories.yml fails on any other. Drop a row once its limit is gone.
+
+[[IgnoredVulns]]
+id = "GHSA-68rp-wp8r-4726"
+reason = "flask 2.3.3, severity 4.3: roadrecon 2.0.0 requires flask<3"

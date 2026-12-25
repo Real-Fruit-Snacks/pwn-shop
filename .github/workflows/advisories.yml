@@ -1,0 +1,44 @@
+name: advisories
+
+# Published advisories against the Python packages the recipes lock. Weekly, because a new one is
+# published without this repo changing, and on a pull request that changes a lock or a list.
+# osv-scanner reads recipes/<tool>/osv-scanner.toml, beside the lock: the advisories that tool
+# keeps, each with its reason. Any other fails the run. Nothing is built or installed.
+on:
+  schedule:
+    - cron: '41 6 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths: ['recipes/*/requirements.lock', 'recipes/*/osv-scanner.toml', '.github/workflows/advisories.yml']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  osv:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: osv-scanner
+        # upstream's own release binary, refused unless it has the SHA-256 written here
+        env:
+          VERSION: v2.8.1
+          SHA256: 57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f
+        run: |
+          curl -fsSL --proto '=https' --max-time 300 -o "$RUNNER_TEMP/osv-scanner" \
+            "https://github.com/google/osv-scanner/releases/download/$VERSION/osv-scanner_linux_amd64"
+          echo "$SHA256  $RUNNER_TEMP/osv-scanner" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/osv-scanner"
+      - name: Scan each recipe's lock
+        run: |
+          locks=()
+          for lock in recipes/*/requirements.lock; do
+            locks+=(-L "requirements.txt:$lock")
+          done
+          "$RUNNER_TEMP/osv-scanner" scan source "${locks[@]}" --format markdown | tee -a "$GITHUB_STEP_SUMMARY"
