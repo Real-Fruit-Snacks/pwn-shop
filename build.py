@@ -496,15 +496,10 @@ def _source_code(table: object, label: str) -> dict[str, str]:
     return found
 
 
-def load_recipe(folder: Path) -> Recipe:
-    recipe = _read_toml(folder / "recipe.toml")
-    manifest = _read_toml(folder / MANIFEST)
-    name = recipe.get("name", folder.name)
-    version = recipe.get("version")
-    who = folder.name
+def _check_name(name: object, version: object, who: str) -> None:
     if not isinstance(name, str) or not _NAME.fullmatch(name):
         raise BuildError(f"{who}: name {name!r} {_NAME_RULE}")
-    if name != folder.name:
+    if name != who:
         raise BuildError(f"{who}: the folder name must equal the recipe's name {name!r}")
     if not isinstance(version, str) or not _VERSION.fullmatch(version):
         raise BuildError(f"{who}: version {version!r} {_VERSION_RULE}")
@@ -513,14 +508,9 @@ def load_recipe(folder: Path) -> Recipe:
             f"{who}: version {version!r} cannot be released: the build's git tag would be "
             f"{name}-v{version}-<build>, and a tag may not hold a ~ or two dots together"
         )
-    _known_keys(recipe, _RECIPE_KEYS, f"{who}: recipe.toml")
-    _manifest_keys(manifest, f"{who}: {MANIFEST}")
-    build = _int(recipe, "build", f"{who}: build")
-    for key, value in (("name", name), ("version", version), ("build", build)):
-        if key in manifest and manifest[key] != value:
-            raise BuildError(
-                f"{folder.name}: manifest {key} {manifest[key]!r} differs from the recipe's {value!r}"
-            )
+
+
+def _sources(recipe: dict, who: str) -> list[Source]:
     rows = recipe.get("source", [])
     if not isinstance(rows, list):
         raise BuildError("recipe: source must be a list of tables")
@@ -533,16 +523,21 @@ def load_recipe(folder: Path) -> Recipe:
                 f"{who}: {source.to} is the target of more than one source (compared without case)"
             )
         seen.add(source.to.casefold())
+    return sources
+
+
+def _recipe_dotnet(recipe: dict, manifest: dict, sources: list[Source], who: str) -> DotnetBuild | None:
     dotnet = _parse_dotnet(recipe.get("dotnet"), who)
     if dotnet is not None:
-        if dotnet.source.to.casefold() in seen:
+        if dotnet.source.to.casefold() in {source.to.casefold() for source in sources}:
             raise BuildError(f"{who}: {dotnet.source.to} is the target of more than one source")
-        seen.add(dotnet.source.to.casefold())
         if manifest.get("kind") in ("runtime", "notes"):
             raise BuildError(f"{who}: a runtime or notes package cannot have a dotnet build")
-    schema = _recipe_schema(manifest, who)
-    rest = {k: v for k, v in manifest.items() if k not in ("schema", "name", "version", "build")}
-    filled = {"schema": schema, "name": name, "version": version, "build": build, **rest}
+    return dotnet
+
+
+def _wheel_sources(recipe: dict, manifest: dict, who: str) -> tuple[list[str], list[WheelSource]]:
+    """The distributions built from source, by normalized name, and those with a source of their own."""
     listed = recipe.get("build_from_source", [])
     if not isinstance(listed, list) or not all(isinstance(n, str) and n for n in listed):
         raise BuildError(f"{who}: build_from_source must be a list of distribution names")
@@ -565,6 +560,11 @@ def load_recipe(folder: Path) -> Recipe:
             build_env[key] = value
     if wheel_sources and "python" not in manifest:
         raise BuildError(f"{who}: wheel_source is only for a Python tool")
+    return listed, wheel_sources
+
+
+def _recipe_packages(manifest: dict, name: str, schema: int, who: str) -> list[str]:
+    """The runtimes the manifest requires, with every package it names checked."""
     requires = []
     if "requires" in manifest:
         requires = _check_requires(manifest["requires"], name, f"{who}: requires")
@@ -578,27 +578,39 @@ def load_recipe(folder: Path) -> Recipe:
         raise BuildError(f"{who}: a runtime or notes package has no ordinary dependencies or backends")
     if schema == 4 and not (depends or backends):
         raise BuildError(f"{who}: schema 4 needs ordinary dependencies or optional backends")
-    series = None
+    return requires
+
+
+def _runtime_series(manifest: dict, sources: list[Source], who: str) -> str:
+    """The series of a runtime's own Python; its one source is the archive the manifest names."""
+    try:
+        archive, _python, series = _runtime_table(manifest)
+    except BuildError as exc:
+        raise BuildError(f"{who}: {exc}") from exc
+    # the upstream archive is carried byte for byte, so it is the one source and is not unpacked
+    if len(sources) != 1:
+        raise BuildError(
+            f"{who}: a runtime has exactly one [[source]], its archive; this one has {len(sources)}"
+        )
+    if sources[0].member is not None:
+        raise BuildError(f"{who}: a runtime's source is carried whole; it takes no member")
+    if sources[0].to != archive:
+        raise BuildError(
+            f"{who}: the source goes to {sources[0].to}, but runtime.archive is {archive}; "
+            "they must be the same path"
+        )
+    return series
+
+
+def _recipe_series(
+    folder: Path, manifest: dict, requires: list[str], sources: list[Source], who: str
+) -> str | None:
+    """The Python series the wheels are for: a runtime's own, or that of the one a tool requires."""
     if manifest.get("kind") == "runtime":
         if requires:
             raise BuildError(f"{who}: requires: a runtime requires nothing")
-        try:
-            archive, _python, series = _runtime_table(manifest)
-        except BuildError as exc:
-            raise BuildError(f"{who}: {exc}") from exc
-        # the upstream archive is carried byte for byte, so it is the one source and is not unpacked
-        if len(sources) != 1:
-            raise BuildError(
-                f"{who}: a runtime has exactly one [[source]], its archive; this one has {len(sources)}"
-            )
-        if sources[0].member is not None:
-            raise BuildError(f"{who}: a runtime's source is carried whole; it takes no member")
-        if sources[0].to != archive:
-            raise BuildError(
-                f"{who}: the source goes to {sources[0].to}, but runtime.archive is {archive}; "
-                "they must be the same path"
-            )
-    elif "python" in manifest:
+        return _runtime_series(manifest, sources, who)
+    if "python" in manifest:
         if "requires" not in manifest:
             raise BuildError(f"{who}: {_NEEDS_RUNTIME}")
         if len(requires) != 1:
@@ -606,22 +618,52 @@ def load_recipe(folder: Path) -> Recipe:
                 f"{who}: requires: a Python tool requires exactly one runtime; "
                 f"this one names {len(requires)}"
             )
-        series = _required_series(folder.parent, requires[0], who)
-    elif "requires" in manifest:
+        return _required_series(folder.parent, requires[0], who)
+    if "requires" in manifest:
         if _has_python_command(manifest):
             raise BuildError(
                 f"{who}: python: a python-entry or python-script command needs a [python] table"
             )
         raise BuildError(f"{who}: requires: a tool that is not Python requires nothing")
-    source_code = {}
+    return None
+
+
+def _recipe_source_code(recipe: dict, manifest: dict, who: str) -> dict:
     if "source_code" in recipe:
-        source_code = _source_code(recipe["source_code"], f"{who}: source_code")
-    elif needs_source_code(manifest.get("licence")):
+        return _source_code(recipe["source_code"], f"{who}: source_code")
+    if needs_source_code(manifest.get("licence")):
         raise BuildError(
             f"{who}: a package under {manifest['licence']} has to say where its source is: give "
             "recipe.toml a [source_code] table with the commit this build was made from, the "
             "tag that names it if there is one, and the url of the source archive"
         )
+    return {}
+
+
+def load_recipe(folder: Path) -> Recipe:
+    recipe = _read_toml(folder / "recipe.toml")
+    manifest = _read_toml(folder / MANIFEST)
+    name = recipe.get("name", folder.name)
+    version = recipe.get("version")
+    who = folder.name
+    _check_name(name, version, who)
+    _known_keys(recipe, _RECIPE_KEYS, f"{who}: recipe.toml")
+    _manifest_keys(manifest, f"{who}: {MANIFEST}")
+    build = _int(recipe, "build", f"{who}: build")
+    for key, value in (("name", name), ("version", version), ("build", build)):
+        if key in manifest and manifest[key] != value:
+            raise BuildError(
+                f"{folder.name}: manifest {key} {manifest[key]!r} differs from the recipe's {value!r}"
+            )
+    sources = _sources(recipe, who)
+    dotnet = _recipe_dotnet(recipe, manifest, sources, who)
+    schema = _recipe_schema(manifest, who)
+    rest = {k: v for k, v in manifest.items() if k not in ("schema", "name", "version", "build")}
+    filled = {"schema": schema, "name": name, "version": version, "build": build, **rest}
+    listed, wheel_sources = _wheel_sources(recipe, manifest, who)
+    requires = _recipe_packages(manifest, name, schema, who)
+    series = _recipe_series(folder, manifest, requires, sources, who)
+    source_code = _recipe_source_code(recipe, manifest, who)
     return Recipe(
         name, version, build, sources, filled, folder, listed, requires, series,
         wheel_sources=wheel_sources, dotnet=dotnet, source_code=source_code,
@@ -2340,11 +2382,9 @@ def _check_notes(data: dict) -> None:
     _relative(_text(table, "root", "notes.root"), "notes.root", under="files")
 
 
-def _check_manifest(data: dict) -> tuple[list[str], str | None, list[str]]:
-    """Returns the files the manifest names, its wheels folder (or None) and its lock path."""
-    # not a pwn-broker rule: it reads the keys it knows and passes over the rest, so a
-    # misspelt needs_root would install as a tool that does not need root
-    _manifest_keys(data, MANIFEST)
+def _check_identity(data: dict) -> None:
+    """What every package says of itself: its schema, name, version, build and kind, and that
+    the schema and the kind go together."""
     schema = data.get("schema")
     if isinstance(schema, bool) or schema not in SCHEMAS:
         raise BuildError("schema: must be 1, 2, 3 or 4")
@@ -2368,6 +2408,144 @@ def _check_manifest(data: dict) -> tuple[list[str], str | None, list[str]]:
         raise BuildError("kind: notes needs schema 3")
     if schema == 3 and kind != "notes":
         raise BuildError("schema: only a notes package is schema 3")
+
+
+def _check_command_env(env: object, label: str) -> None:
+    if not isinstance(env, dict) or not all(
+        isinstance(k, str) and isinstance(v, str) for k, v in env.items()
+    ):
+        raise BuildError(f"{label}.env: must be a table of strings")
+    for key, value in env.items():
+        if not _ENV_NAME.fullmatch(key):
+            raise BuildError(f"{label}.env: {key!r} is not a valid variable name")
+        if key in RESERVED_ENV:
+            raise BuildError(f"{label}.env: {key!r} is reserved for the launcher")
+        if "\n" in value or "\0" in value:
+            raise BuildError(f"{label}.env: the value of {key} holds a newline or NUL")
+
+
+def _check_command(row: dict, label: str, seen: set[str]) -> str | None:
+    """Returns the file under files/ the command starts; an entry point has none."""
+    cname = _text(row, "name", f"{label}.name")
+    if not _COMMAND_NAME.fullmatch(cname):
+        raise BuildError(f"{label}.name: {cname!r} is not a valid command name")
+    if cname in seen:
+        raise BuildError(f"command.name: {cname!r} appears more than once")
+    if cname in RESERVED_COMMANDS or _VERSIONED_PYTHON.fullmatch(cname):
+        raise BuildError(f"{label}.name: {cname!r} is reserved; it would shadow a system command")
+    seen.add(cname)
+    ctype = row.get("type")
+    if ctype not in COMMAND_TYPES:
+        raise BuildError(f"{label}.type: must be one of {', '.join(COMMAND_TYPES)}")
+    _check_command_env(row.get("env", {}), label)
+    for value in _strings(row, "args", f"{label}.args"):
+        if "\n" in value or "\0" in value:
+            raise BuildError(f"{label}.args: {value!r} holds a newline or NUL")
+    if ctype == "binary":
+        return _relative(_text(row, "path", f"{label}.path"), f"{label}.path", under="files")
+    if ctype == "python-script":
+        return _relative(_text(row, "script", f"{label}.script"), f"{label}.script", under="files")
+    _plain(_text(row, "entry", f"{label}.entry"), f"{label}.entry")
+    return None
+
+
+def _check_uploads(uploads: list[dict]) -> list[str]:
+    named = []
+    shown_as = set()
+    for i, row in enumerate(uploads):
+        label = f"upload[{i}]"
+        named.append(_relative(_text(row, "path", f"{label}.path"), f"{label}.path", under="files"))
+        _plain(_text(row, "as", f"{label}.as"), f"{label}.as")
+        if row["as"] in shown_as:
+            raise BuildError(f"upload.as: {row['as']!r} appears more than once")
+        shown_as.add(row["as"])
+        if not isinstance(row.get("note", ""), str):
+            raise BuildError(f"{label}.note: must be a string")
+    return named
+
+
+def _check_commands_and_uploads(kind: str, commands: list[dict], uploads: list[dict]) -> None:
+    """A kali package has commands, an upload package has uploads, and both has both."""
+    if kind in ("kali", "both") and not commands:
+        raise BuildError(f"command: a {kind} package needs at least one command")
+    if kind == "upload" and commands:
+        raise BuildError("command: an upload package has no commands")
+    if kind in ("upload", "both") and not uploads:
+        raise BuildError(f"upload: a {kind} package needs at least one upload")
+    if kind == "kali" and uploads:
+        raise BuildError("upload: a kali package has no uploads")
+
+
+def _check_python(data: dict, commands: list[dict]) -> tuple[str | None, list[str]]:
+    """Returns the wheels folder and the lock path of the [python] table, if there is one."""
+    needed = any(c.get("type") != "binary" for c in commands)
+    table = data.get("python")
+    lock: list[str] = []
+    wheels = None
+    if table is None:
+        if needed:
+            raise BuildError("python: a python-entry or python-script command needs a [python] table")
+        return None, []
+    if not needed:
+        raise BuildError("python: a [python] table is only for packages with a Python command")
+    if not isinstance(table, dict):
+        raise BuildError("python: must be a table")
+    if data["schema"] == 1:
+        versions = _strings(table, "versions", "python.versions")
+        if not versions or not all(versions):
+            raise BuildError("python.versions: needs at least one version")
+    elif "versions" in table:
+        raise BuildError(
+            "python.versions: schema 2 has no versions; the wheels are for the required runtime"
+        )
+    for key in ("lock", "wheels"):
+        value = _relative(_text(table, key, f"python.{key}"), f"python.{key}")
+        if value.split("/")[0] == "files":
+            raise BuildError(f"python.{key}: {value!r} must not be under files/")
+        if key == "lock":
+            lock.append(value)
+        else:
+            wheels = value
+    return wheels, lock
+
+
+def _check_schema_used(data: dict, requires: list[str], other_packages: bool) -> None:
+    """A schema above 1 is for a package that needs it."""
+    # requires remains runtime-only; schema 4 adds the separate ordinary tool graph.
+    if "python" in data and len(requires) != 1:
+        raise BuildError(
+            f"requires: a Python tool requires exactly one runtime; this one names {len(requires)}"
+        )
+    if "python" not in data and requires:
+        raise BuildError("requires: a tool that is not Python requires nothing")
+    if data["schema"] == 2 and not requires:
+        raise BuildError(
+            "schema: a package that is not a runtime and requires nothing must be schema 1"
+        )
+    if data["schema"] == 4 and not other_packages:
+        raise BuildError("schema: schema 4 needs ordinary dependencies or optional backends")
+
+
+def _check_home(data: dict, name: str, commands: list[dict]) -> None:
+    home = data.get("data", {})
+    if not isinstance(home, dict):
+        raise BuildError("data: must be a table")
+    for entry in _strings(home, "home", "data.home"):
+        _relative(entry, "data.home")
+        if entry in HOME_SHARED or any(entry == t or entry.startswith(t + "/") for t in HOME_TREES):
+            raise BuildError(f"data.home: {entry!r} is a home folder other programs use")
+        own = {name.lower(), *(row["name"].lower() for row in commands)}
+        if not own_home_folder(entry, own):
+            raise BuildError(f"data.home: {entry!r} is not this tool's own folder; it {HOME_RULE}")
+
+
+def _check_manifest(data: dict) -> tuple[list[str], str | None, list[str]]:
+    """Returns the files the manifest names, its wheels folder (or None) and its lock path."""
+    # not a pwn-broker rule: it reads the keys it knows and passes over the rest, so a
+    # misspelt needs_root would install as a tool that does not need root
+    _manifest_keys(data, MANIFEST)
+    _check_identity(data)
+    schema, name, kind = data["schema"], data["name"], data["kind"]
     if kind == "notes":
         _check_notes(data)
         return [], None, []
@@ -2394,116 +2572,18 @@ def _check_manifest(data: dict) -> tuple[list[str], str | None, list[str]]:
     _strings(data, "tags", "tags")
     _strings(data, "examples", "examples")
 
-    seen = set()
+    seen: set[str] = set()
     commands = _rows(data, "command")
-    for i, row in enumerate(commands):
-        label = f"command[{i}]"
-        cname = _text(row, "name", f"{label}.name")
-        if not _COMMAND_NAME.fullmatch(cname):
-            raise BuildError(f"{label}.name: {cname!r} is not a valid command name")
-        if cname in seen:
-            raise BuildError(f"command.name: {cname!r} appears more than once")
-        if cname in RESERVED_COMMANDS or _VERSIONED_PYTHON.fullmatch(cname):
-            raise BuildError(f"{label}.name: {cname!r} is reserved; it would shadow a system command")
-        seen.add(cname)
-        ctype = row.get("type")
-        if ctype not in COMMAND_TYPES:
-            raise BuildError(f"{label}.type: must be one of {', '.join(COMMAND_TYPES)}")
-        env = row.get("env", {})
-        if not isinstance(env, dict) or not all(
-            isinstance(k, str) and isinstance(v, str) for k, v in env.items()
-        ):
-            raise BuildError(f"{label}.env: must be a table of strings")
-        for key, value in env.items():
-            if not _ENV_NAME.fullmatch(key):
-                raise BuildError(f"{label}.env: {key!r} is not a valid variable name")
-            if key in RESERVED_ENV:
-                raise BuildError(f"{label}.env: {key!r} is reserved for the launcher")
-            if "\n" in value or "\0" in value:
-                raise BuildError(f"{label}.env: the value of {key} holds a newline or NUL")
-        for value in _strings(row, "args", f"{label}.args"):
-            if "\n" in value or "\0" in value:
-                raise BuildError(f"{label}.args: {value!r} holds a newline or NUL")
-        if ctype == "binary":
-            named.append(_relative(_text(row, "path", f"{label}.path"), f"{label}.path", under="files"))
-        elif ctype == "python-script":
-            named.append(
-                _relative(_text(row, "script", f"{label}.script"), f"{label}.script", under="files")
-            )
-        else:
-            _plain(_text(row, "entry", f"{label}.entry"), f"{label}.entry")
+    paths = [_check_command(row, f"command[{i}]", seen) for i, row in enumerate(commands)]
+    named += [path for path in paths if path is not None]
     uploads = _rows(data, "upload")
-    shown_as = set()
-    for i, row in enumerate(uploads):
-        label = f"upload[{i}]"
-        named.append(_relative(_text(row, "path", f"{label}.path"), f"{label}.path", under="files"))
-        _plain(_text(row, "as", f"{label}.as"), f"{label}.as")
-        if row["as"] in shown_as:
-            raise BuildError(f"upload.as: {row['as']!r} appears more than once")
-        shown_as.add(row["as"])
-        if not isinstance(row.get("note", ""), str):
-            raise BuildError(f"{label}.note: must be a string")
-    if kind in ("kali", "both") and not commands:
-        raise BuildError(f"command: a {kind} package needs at least one command")
-    if kind == "upload" and commands:
-        raise BuildError("command: an upload package has no commands")
-    if kind in ("upload", "both") and not uploads:
-        raise BuildError(f"upload: a {kind} package needs at least one upload")
-    if kind == "kali" and uploads:
-        raise BuildError("upload: a kali package has no uploads")
+    named += _check_uploads(uploads)
+    _check_commands_and_uploads(kind, commands, uploads)
 
-    needed = any(c.get("type") != "binary" for c in commands)
-    table = data.get("python")
-    lock: list[str] = []
-    wheels = None
-    if table is None:
-        if needed:
-            raise BuildError("python: a python-entry or python-script command needs a [python] table")
-    else:
-        if not needed:
-            raise BuildError("python: a [python] table is only for packages with a Python command")
-        if not isinstance(table, dict):
-            raise BuildError("python: must be a table")
-        if schema == 1:
-            versions = _strings(table, "versions", "python.versions")
-            if not versions or not all(versions):
-                raise BuildError("python.versions: needs at least one version")
-        elif "versions" in table:
-            raise BuildError(
-                "python.versions: schema 2 has no versions; the wheels are for the required runtime"
-            )
-        for key in ("lock", "wheels"):
-            value = _relative(_text(table, key, f"python.{key}"), f"python.{key}")
-            if value.split("/")[0] == "files":
-                raise BuildError(f"python.{key}: {value!r} must not be under files/")
-            if key == "lock":
-                lock.append(value)
-            else:
-                wheels = value
+    wheels, lock = _check_python(data, commands)
     if schema in (2, 4) and kind != "runtime":
-        # requires remains runtime-only; schema 4 adds the separate ordinary tool graph.
-        if table is not None and len(requires) != 1:
-            raise BuildError(
-                f"requires: a Python tool requires exactly one runtime; this one names {len(requires)}"
-            )
-        if table is None and requires:
-            raise BuildError("requires: a tool that is not Python requires nothing")
-        if schema == 2 and not requires:
-            raise BuildError(
-                "schema: a package that is not a runtime and requires nothing must be schema 1"
-            )
-        if schema == 4 and not (depends or backends):
-            raise BuildError("schema: schema 4 needs ordinary dependencies or optional backends")
-    home = data.get("data", {})
-    if not isinstance(home, dict):
-        raise BuildError("data: must be a table")
-    for entry in _strings(home, "home", "data.home"):
-        _relative(entry, "data.home")
-        if entry in HOME_SHARED or any(entry == t or entry.startswith(t + "/") for t in HOME_TREES):
-            raise BuildError(f"data.home: {entry!r} is a home folder other programs use")
-        own = {name.lower(), *(row["name"].lower() for row in commands)}
-        if not own_home_folder(entry, own):
-            raise BuildError(f"data.home: {entry!r} is not this tool's own folder; it {HOME_RULE}")
+        _check_schema_used(data, requires, bool(depends or backends))
+    _check_home(data, name, commands)
     return named, wheels, lock
 
 
