@@ -1406,13 +1406,15 @@ _BUILD_BEGAN = re.compile(
 
 
 def _release(version: str) -> list[int]:
-    """A version's numbers without needless zeros: 1.0, 1.0.0 and 1.00 are one version, and pip
-    prints it the way the file's name spells it."""
-    found = re.match(r"v?(?:\d+!)?([\d.]+)", version)
-    numbers = [int(number) for number in found[1].split(".") if number] if found else []
+    """A version's epoch and its numbers without needless zeros: 1.0, V1.0.0 and 1.00 are one
+    version, and pip prints it the way the file's name spells it. 1!1.0 is another."""
+    found = re.match(r"[vV]?(?:(\d+)!)?([\d.]+)", version)
+    if not found:
+        return []
+    numbers = [int(number) for number in found[2].split(".") if number]
     while numbers and numbers[-1] == 0:
         numbers.pop()
-    return numbers
+    return [int(found[1] or 0), *numbers]
 
 
 def _not_fetched(done: subprocess.CompletedProcess[str], pin: Pin) -> bool:

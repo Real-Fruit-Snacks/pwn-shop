@@ -1610,13 +1610,14 @@ def test_the_words_for_an_archive_that_did_not_come_count_only_as_pips_own(said)
 @pytest.mark.parametrize(
     "version, listed, same",
     [("1.0", "1.0.0", True), ("1.0.0", "1", True), ("0.9", "0.09", True), ("2020.1.5", "2020.01.05", True),
-     ("2!1.0", "2!1.0.0", True), ("1.0b1", "1.0-beta1", True), ("1.10", "1.1", False), ("1.1", "21.1", False),
-     ("1.0", "1.0.1", False), ("10", "1", False)],
+     ("2!1.0", "2!1.0.0", True), ("0!1.0", "1.0", True), ("1.0", "v1.0", True), ("1.0", "V1.0", True),
+     ("V1.0", "1.0", True), ("1.0b1", "1.0-beta1", True), ("1.0.post1", "1.0.0.post1", True), ("1.10", "1.1", False), ("1.1", "21.1", False),
+     ("1.0", "1.0.1", False), ("10", "1", False), ("1.0", "1!1.0", False), ("2!1.0", "1!1.0", False)],
 )
 def test_a_version_for_another_python_is_the_pinned_one_however_its_file_spells_it(version, listed, same):
     said = (
         "ERROR: Ignored the following versions that require a different python version: "
-        f"0.9 Requires-Python <3; {listed} Requires-Python >=99\nERROR: No matching distribution found for src=={version}"
+        f"9.9 Requires-Python <3; {listed} Requires-Python >=99\nERROR: No matching distribution found for src=={version}"
     )
     done = subprocess.CompletedProcess([], 1, "", said)
     assert build._not_fetched(done, build.Pin("src", version, [])) is not same
