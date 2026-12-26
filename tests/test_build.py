@@ -1,6 +1,8 @@
 import gzip
 import hashlib
+import io
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -198,8 +200,6 @@ def test_directory_member_is_refused(tmp_path, net):
 def crafted_zip(entries: list[tuple]) -> bytes:
     """A zip whose entries are written exactly as given: (name, data, mode, flag bits). The
     name is set after the ZipInfo is made, so zipfile does not tidy it."""
-    import io
-
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         for name, data, mode, _flags in entries:
@@ -267,6 +267,13 @@ def test_unpack_takes_no_member(tmp_path, net):
 def test_unpack_needs_a_zip(tmp_path, net):
     with pytest.raises(build.BuildError, match="must be a zip"):
         unpack_recipe(tmp_path, net, tar_gz({"a": b"1"}), url="https://e.invalid/p.tar.gz")
+
+
+def test_a_zip_member_that_is_a_link_is_refused(tmp_path, net):
+    data = crafted_zip([("l", b"/etc/passwd", stat.S_IFLNK | 0o777, 0)])
+    r = one_member_recipe(tmp_path, net, "https://e.invalid/x.zip", data, "l")
+    with pytest.raises(build.BuildError, match="is not a regular file"):
+        build.stage(r, tmp_path / "w", tmp_path / "c", fetch=net)
 
 
 @pytest.mark.parametrize("value", ["yes", 1])
@@ -755,6 +762,23 @@ def test_validate_refuses_symlink_entry(tmp_path):
         build.validate(pkg(tmp_path, infos=[(info, b"/etc/passwd")]))
 
 
+def test_validate_refuses_an_encrypted_entry():
+    info = zipfile.ZipInfo("files/kerbrute")
+    info.flag_bits |= 0x1
+    with pytest.raises(build.BuildError, match="'files/kerbrute' is encrypted"):
+        build._check_entries([info])
+
+
+def test_an_entry_that_is_not_the_size_it_declares_is_refused():
+    data = io.BytesIO(zip_bytes({"files/kerbrute": b"four"}))
+    with zipfile.ZipFile(data) as zf:
+        info = zf.getinfo("files/kerbrute")
+        build._check_size(zf, info)
+        info.file_size = 9
+        with pytest.raises(build.BuildError, match="not the size it declares"):
+            build._check_size(zf, info)
+
+
 def test_validate_refuses_file_used_as_folder(tmp_path):
     with pytest.raises(build.BuildError, match="inside the file"):
         build.validate(pkg(tmp_path, files={"files/kerbrute/x": b"1"}))
@@ -901,8 +925,6 @@ def test_duplicate_member_refused_in_tar(tmp_path, net):
 
 
 def test_duplicate_member_refused_in_zip(tmp_path, net):
-    import io
-
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as zf:
         zf.writestr("proxy", b"one")
@@ -1305,6 +1327,157 @@ def test_direct_source_archive_is_built_with_its_recipe_environment(tmp_path, ne
     assert fake.envs[0]["BUILD_FLAG"] == "1"
 
 
+# what a build from source is built with: build-tools.lock, every file by hash
+
+
+def option(cmd, flag):
+    return cmd[cmd.index(flag) + 1]
+
+
+def test_a_build_from_source_takes_its_tools_from_the_hashed_lock(tmp_path, net):
+    sdist = ("docopt-0.6.2.tar.gz", b"source archive")
+    tool = pure("tinytool", "1.0")
+    fake = FakeTools(
+        downloads=offered(("tinytool", [tool])), sdists={"docopt": sdist},
+        built={"docopt": pure("docopt", "0.6.2")},
+    )
+    pins = [("docopt", "0.6.2", [sdist[1]]), ("tinytool", "1.0", [tool[1]])]
+    build.collect_wheels(src_recipe(tmp_path, net, pins, "docopt"), staged_dir(tmp_path), run=fake)
+    # pip runs an archive's build when it downloads it as well, to read its metadata
+    runs_a_build = [c for c in fake.calls if "--no-binary" in c or c[3] == "wheel"]
+    assert len(runs_a_build) == 2
+    assert {option(c, "--build-constraint") for c in runs_a_build} == {str(build.BUILD_TOOLS)}
+    # a published wheel is only downloaded, so nothing is built and no build tool is needed
+    others = [c for c in fake.calls if c not in runs_a_build]
+    assert len(others) == 1 and "--build-constraint" not in others[0]
+
+
+@pytest.mark.parametrize(
+    "text, message",
+    [
+        (None, "build-tools.lock is missing"),
+        ("setuptools==1.0\n", "must be name==version followed by --hash"),
+        ("setuptools>=1.0 --hash=sha256:" + "a" * 64 + "\n", "must be name==version"),
+        ("# nothing\n", "pins nothing"),
+    ],
+)
+def test_build_tools_that_are_not_pinned_stop_the_build_before_pip_runs(
+    tmp_path, net, monkeypatch, text, message
+):
+    lock = tmp_path / "build-tools.lock"
+    if text is not None:
+        lock.write_text(text)
+    monkeypatch.setattr(build, "BUILD_TOOLS", lock)
+    r = src_recipe(tmp_path, net, [("docopt", "0.6.2", [b"source archive"])], "docopt")
+    fake = FakeTools()
+    with pytest.raises(build.BuildError, match=re.escape(message)) as err:
+        build.collect_wheels(r, staged_dir(tmp_path), run=fake)
+    assert "docs/guide.md" in str(err.value) and "build.py lock" not in str(err.value)
+    assert fake.calls == []
+
+
+@pytest.mark.parametrize("step", ["download", "wheel"])
+@pytest.mark.parametrize(
+    "stderr, message",
+    [
+        ("Usage: ...\n\nno such option: --build-constraint\n", "pip 26.1 or later is needed"),
+        ("ERROR: In --require-hashes mode, all requirements must have their versions pinned with ==. "
+         "These do not:\n    flit-core from https://x\n", "not in build-tools.lock"),
+        ("ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE.\n"
+         "ERROR: Failed to build 'x' when installing build dependencies\n",
+         "build-tools.lock does not list"),
+    ],
+)
+def test_a_build_that_stops_over_its_tools_says_so(tmp_path, net, step, stderr, message):
+    sdist = ("docopt-0.6.2.tar.gz", b"source archive")
+    fake = FakeTools(sdists={"docopt": sdist})
+
+    def run(cmd, **kwargs):
+        if cmd[3] == step:
+            return subprocess.CompletedProcess(cmd, 1, "", stderr)
+        return fake(cmd, **kwargs)
+
+    r = src_recipe(tmp_path, net, [("docopt", "0.6.2", [sdist[1]])], "docopt")
+    with pytest.raises(build.BuildError, match=re.escape(message)) as err:
+        build.collect_wheels(r, staged_dir(tmp_path), run=run)
+    assert "docopt 0.6.2" in str(err.value)
+    # not a file that is gone upstream, which CI's rebuild lets pass with a warning
+    assert not isinstance(err.value, build.FetchError)
+
+
+def test_an_archive_that_is_gone_or_changed_is_still_a_fetch_error(tmp_path, net):
+    r = src_recipe(tmp_path, net, [("docopt", "0.6.2", [b"source archive"])], "docopt")
+    for stderr in (
+        "ERROR: No matching distribution found for docopt==0.6.2",
+        "ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE.",
+    ):
+        def run(cmd, stderr=stderr, **kwargs):
+            return subprocess.CompletedProcess(cmd, 1, "", stderr)
+
+        with pytest.raises(build.FetchError, match="source archive cannot be fetched"):
+            build.collect_wheels(r, staged_dir(tmp_path), run=run)
+
+
+def test_check_reads_the_build_tools_only_for_a_recipe_that_builds(
+    tmp_path, net, monkeypatch, capsys
+):
+    monkeypatch.setattr(build, "BUILD_TOOLS", tmp_path / "build-tools.lock")
+    r = src_recipe(tmp_path, net, [("docopt", "0.6.2", [b"x"])], "docopt")
+    make_recipe(r.folder.parent / "kerbrute", net)
+    args = ["--recipes", str(r.folder.parent), "--out", str(tmp_path / "o")]
+    assert build.main(["check", "kerbrute", *args]) == 0
+    assert build.main(["check", r.name, *args]) == 1
+    assert "build-tools.lock is missing" in capsys.readouterr().err
+
+
+def test_a_source_archive_that_does_not_build_is_an_error(tmp_path, net):
+    sdist = ("docopt-0.6.2.tar.gz", b"source archive")
+    r = src_recipe(tmp_path, net, [("docopt", "0.6.2", [sdist[1]])], "docopt")
+    with pytest.raises(build.BuildError, match="building a wheel from docopt-0.6.2.tar.gz failed"):
+        build.collect_wheels(r, staged_dir(tmp_path), run=FakeTools(sdists={"docopt": sdist}))
+
+
+def test_a_wheel_in_place_of_the_source_archive_is_refused(tmp_path, net):
+    wheel = pure("docopt", "0.6.2")
+    fake = FakeTools(sdists={"docopt": wheel})
+    r = src_recipe(tmp_path, net, [("docopt", "0.6.2", [wheel[1]])], "docopt")
+    with pytest.raises(build.BuildError, match="a wheel where a source archive was expected"):
+        build.collect_wheels(r, staged_dir(tmp_path), run=fake)
+    assert not any(c[3] == "wheel" for c in fake.calls)
+
+
+def test_a_direct_source_archive_must_be_the_version_and_the_bytes_the_lock_pins(tmp_path, net):
+    r, cache, sha = direct_source_recipe(tmp_path, net)
+    fake = FakeTools(built={"source": pure("docopt", "0.6.2")})
+    wheel = r.wheel_sources[0]
+    r.wheel_sources = [build.WheelSource("docopt", "0.6.3", wheel.source, {})]
+    with pytest.raises(build.BuildError, match="wheel_source is for version 0.6.3"):
+        build.collect_wheels(r, staged_dir(tmp_path), run=fake, cache=cache)
+    r.wheel_sources = [wheel]
+    (r.folder / "requirements.lock").write_text(lock_text([("docopt", "0.6.2", [b"other bytes"])]))
+    with pytest.raises(build.FetchError, match="SHA-256 that requirements.lock does not list"):
+        build.collect_wheels(r, staged_dir(tmp_path), run=fake, cache=cache)
+    assert fake.calls == []
+
+
+@pytest.mark.parametrize(
+    "line, message",
+    [
+        ("docopt @ https://example.invalid/docopt.zip\ndocopt==0.6.2 {h}", "more than once"),
+        ("docopt @ https://example.invalid/other.zip", "from a different archive"),
+        ("docopt @", "from a different archive"),
+        ("docopt==0.6.3 {h}", "to an unexpected version"),
+        ("other==1.0 {h}", "does not include docopt"),
+    ],
+)
+def test_a_lock_that_resolved_a_direct_source_to_something_else_is_refused(
+    tmp_path, net, line, message
+):
+    r, _cache, _sha = direct_source_recipe(tmp_path, net)
+    with pytest.raises(build.BuildError, match=message):
+        build._pin_wheel_sources(line.format(h="--hash=sha256:" + "a" * 64) + "\n", r)
+
+
 def test_direct_requirements_are_pinned_and_record_is_updated(tmp_path, net):
     import base64
 
@@ -1447,13 +1620,16 @@ def test_source_built_wheel_holding_a_binary_is_an_error(tmp_path, net, member):
 
 
 def test_source_built_wheel_without_wheel_metadata_is_an_error(tmp_path, net):
-    import io
-
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as zf:
         zf.writestr("native/__init__.py", "")
     wheel = (wheel_name("native", "1.0"), buf.getvalue())
     assert "WHEEL" in source_build_error(tmp_path, net, wheel)
+
+
+def test_source_built_wheel_that_is_not_a_zip_is_an_error(tmp_path, net):
+    wheel = (wheel_name("native", "1.0"), b"not a zip")
+    assert "cannot be read as a wheel" in source_build_error(tmp_path, net, wheel)
 
 
 def test_failed_wheel_download_for_an_unlisted_name_stops_the_build(tmp_path, net):
@@ -1807,6 +1983,50 @@ def test_a_download_over_its_size_is_a_fetch_error(tmp_path, monkeypatch):
     monkeypatch.setattr(build.urllib.request, "build_opener", lambda *handlers: Opener())
     with pytest.raises(build.FetchError, match="more than"):
         build.fetch("https://e.invalid/a", tmp_path / "a", 3)
+
+
+class SlowResponse:
+    """A download that comes in pieces; `clock` moves on by `step` seconds with each one."""
+
+    def __init__(self, chunks, clock, step):
+        self.chunks, self.clock, self.step = list(chunks), clock, step
+
+    def read(self, n):
+        self.clock[0] += self.step
+        return self.chunks.pop(0) if self.chunks else b""
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+
+def slow_net(monkeypatch, chunks, step):
+    clock = [100.0]
+
+    class Opener:
+        def open(self, request, timeout):
+            return SlowResponse(chunks, clock, step)
+
+    monkeypatch.setattr(build.urllib.request, "build_opener", lambda *handlers: Opener())
+    monkeypatch.setattr(build.time, "monotonic", lambda: clock[0])
+
+
+def test_a_download_is_written_whole(tmp_path, monkeypatch):
+    slow_net(monkeypatch, [b"ab", b"cd"], 1)
+    build.fetch("https://e.invalid/a", tmp_path / "a", 4)
+    assert (tmp_path / "a").read_bytes() == b"abcd"
+
+
+def test_a_download_that_drips_past_the_deadline_is_stopped_and_not_kept(tmp_path, monkeypatch):
+    # each read is well inside the socket's own timeout, so only the deadline can end it
+    slow_net(monkeypatch, [b"a"] * 1000, build.FETCH_DEADLINE / 10)
+    data = b"a" * 1000
+    source = build.Source("https://e.invalid/a", len(data), digest(data), "files/a")
+    with pytest.raises(build.FetchError, match="took too long"):
+        build.fetch_source(source, tmp_path / "c", fetch=build.fetch)
+    assert list((tmp_path / "c").iterdir()) == []
 
 
 def test_a_refused_scheme_is_not_a_fetch_error(tmp_path):
