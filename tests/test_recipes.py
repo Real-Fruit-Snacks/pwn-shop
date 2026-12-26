@@ -323,7 +323,10 @@ def test_lock_unpinned_source_build_is_caught(tmp_path):
 
 def test_the_build_tools_are_pinned_and_none_is_missing():
     asked = build.BUILD_TOOLS.with_name("build-tools.in").read_text(encoding="utf-8")
-    names = [re.match(r"[A-Za-z0-9._-]+", ln)[0] for ln in asked.splitlines() if ln and ln[0] != "#"]
+    names = [
+        build._norm_name(re.match(r"[A-Za-z0-9._-]+", ln)[0])
+        for ln in asked.splitlines() if ln and ln[0] != "#"
+    ]
     assert "setuptools" in names, "pip builds an archive that names no build tool with setuptools"
     assert lock_problems(build.BUILD_TOOLS, names) == []
 
