@@ -292,6 +292,25 @@ def test_notes_command_refuses_a_file_that_is_not_a_card(tmp_path, capsys):
     assert "not a card" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize(
+    "changes, message",
+    [
+        ({"size": True}, "size must be a int"),
+        ({"build": "1"}, "build must be a int"),
+        ({"requires": "python-3.13"}, "requires must be a list of strings"),
+        ({"requires": [3]}, "requires must be a list of strings"),
+        ({"sources": [1]}, "sources must be a list of strings"),
+        ({"depends": ["helper"],
+          "backend": [{"name": "fast", "package": "helper", "commands": ["helper"], "description": "x"}]},
+         "cannot be both a dependency and an optional backend"),
+    ],
+)
+def test_a_card_with_a_field_of_the_wrong_kind_is_refused(tmp_path, changes, message):
+    path = write_card(tmp_path / "kerbrute-1.0.3-1.toml", card_of(**changes))
+    with pytest.raises(build.BuildError, match=message):
+        build._read_card(path)
+
+
 def test_a_real_card_round_trips_into_notes(tmp_path, net):
     recipe = build.load_recipe(make_recipe(tmp_path / "kerbrute", net))
     zip_path = build.build_one(recipe, tmp_path / "dist", tmp_path / "cache", fetch_fn=net)
@@ -548,8 +567,8 @@ def test_a_listed_wheel_built_again_to_other_bytes_passes(tmp_path, source_recip
 )
 def test_a_listed_wheel_that_installs_something_else_fails(tmp_path, source_recipe, name, text):
     # the same distribution and version, built from the same pinned archive, with other code,
-    # another file, another entry point or another requirement in it: only the build tools,
-    # which no hash pins, can have made the difference
+    # another file, another entry point or another requirement in it: only other build tools can
+    # have made the difference
     other = wheel_of({**BETA_FILES, name: text})
     new = pkg(
         tmp_path / "1.zip",
@@ -592,8 +611,63 @@ def test_a_listed_wheel_with_a_file_twice_is_refused(tmp_path, source_recipe):
         compare_source(tmp_path, source_recipe, new, pkg(tmp_path / "2.zip"))
 
 
+def test_the_same_distribution_built_twice_in_one_package_is_refused(tmp_path, source_recipe):
+    # two spellings of one name: installing would take either
+    twice = {**MEMBERS, "wheels/Beta-2.0-py2.py3-none-any.whl": wheel_of(info="Beta-2.0.dist-info")}
+    new = pkg(tmp_path / "1.zip", members=twice)
+    with pytest.raises(build.BuildError, match="wheels/beta==2.0 appears more than once"):
+        compare_source(tmp_path, source_recipe, new, pkg(tmp_path / "2.zip"))
+
+
+def test_a_listed_wheel_over_the_limits_is_refused(tmp_path, monkeypatch, source_recipe):
+    one, two = pkg(tmp_path / "1.zip"), pkg(tmp_path / "2.zip")
+    wheel = MEMBERS["wheels/beta-2.0-py3-none-any.whl"]
+    monkeypatch.setattr(build, "MAX_MEMBERS", 4)
+    with pytest.raises(build.BuildError, match="has 5 entries; the limit is 4"):
+        compare_source(tmp_path, source_recipe, one, two)
+    monkeypatch.undo()
+    # deflated in the package, so what counts is what the wheel unpacks to
+    monkeypatch.setattr(build, "MAX_UNPACKED_BYTES", 100)
+    with pytest.raises(build.BuildError, match="beta unpacks to more than 100 bytes"):
+        build._wheel_payload(wheel, "beta")
+
+
+def test_a_package_over_the_limits_is_refused(tmp_path, monkeypatch, source_recipe):
+    one, two = pkg(tmp_path / "1.zip"), pkg(tmp_path / "2.zip")
+    monkeypatch.setattr(build, "WHEELS_LOCK_LIMIT", 10)
+    with pytest.raises(build.BuildError, match="1.zip: wheels.lock is too large"):
+        compare_source(tmp_path, source_recipe, one, two)
+    monkeypatch.setattr(build, "MAX_UNPACKED_BYTES", 100)
+    with pytest.raises(build.BuildError, match="1.zip: unpacks to more than 100 bytes"):
+        compare_source(tmp_path, source_recipe, one, two)
+
+
+def test_one_member_is_read_only_when_there_is_one_and_it_is_small_enough(tmp_path):
+    import warnings
+    import zipfile
+
+    path = tmp_path / "x.zip"
+    with zipfile.ZipFile(path, "w") as zf, warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        zf.writestr("one", "12345")
+        zf.writestr("two", "a")
+        zf.writestr("two", "b")
+        zf.writestr("folder/", "")
+    assert build._zip_member(path, "one", 5) == b"12345"
+    assert build._zip_member(path, "none", 5) is None
+    for name, limit, message in (
+        ("one", 4, "one is too large"), ("two", 5, "two appears more than once"),
+        ("folder/", 5, "folder/ is a folder"),
+    ):
+        with pytest.raises(build.BuildError, match=message):
+            build._zip_member(path, name, limit)
+    path.write_bytes(b"not a zip")
+    with pytest.raises(build.BuildError, match="x.zip: cannot be read as a zip"):
+        build._zip_member(path, "one", 5)
+
+
 def test_a_listed_wheel_built_with_other_tags_or_spelling_passes(tmp_path, source_recipe):
-    # the build tools are not pinned for a distribution built from source: a newer one may spell
+    # build-tools.lock may have moved since a distribution was built from source: a newer tool may spell
     # the name or tag the wheel differently, and only the distribution and its version count
     members = {k: v for k, v in MEMBERS.items() if k != "wheels/beta-2.0-py3-none-any.whl"}
     spelt = wheel_of(info="Beta-2.0.dist-info")
