@@ -1295,7 +1295,8 @@ def _tool_env(tool: str) -> dict[str, str]:
     env = {
         k: v for k, v in os.environ.items()
         if not k.upper().startswith(("PIP_", "UV_")) and not k.upper().endswith("TOKEN")
-        and k.upper() != "FORCE_COLOR"  # its codes would stand between the words read below
+        # with either, pip writes color codes between the words read below
+        and k.upper() not in ("FORCE_COLOR", "TTY_COMPATIBLE")
     }
     env["PIP_CONFIG_FILE"] = os.devnull
     env["PIP_DISABLE_PIP_VERSION_CHECK"] = "1"
