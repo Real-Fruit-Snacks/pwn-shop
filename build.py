@@ -1405,7 +1405,8 @@ _BUILD_BEGAN = re.compile(
 
 
 def _release(version: str) -> list[int]:
-    """A version's numbers without the zeros at the end: to pip, 1.0 and 1.0.0 are one version."""
+    """A version's numbers without needless zeros: 1.0, 1.0.0 and 1.00 are one version, and pip
+    prints it the way the file's name spells it."""
     found = re.match(r"v?(?:\d+!)?([\d.]+)", version)
     numbers = [int(number) for number in found[1].split(".") if number] if found else []
     while numbers and numbers[-1] == 0:
