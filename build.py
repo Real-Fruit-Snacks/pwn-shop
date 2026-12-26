@@ -1361,14 +1361,32 @@ def _build_tool_fault(stderr: str | None) -> str:
     text = stderr or ""
     if "no such option: --build-constraint" in text:
         return "pip 26.1 or later is needed to build from source; upgrade pip and build again"
-    if "all requirements must have their versions pinned" in text:
+    # the first is pip's answer to a tool asked for by any version, the second to an exact one
+    if (
+        "all requirements must have their versions pinned" in text
+        or "Hashes are required in --require-hashes mode" in text
+    ):
         return (
             f"a tool its build needs is not in {BUILD_TOOLS.name} (or pip is older than 26.1, "
             "which cannot use that file)"
         )
-    if "when installing build dependencies" in text and "DO NOT MATCH THE HASHES" in text:
-        return f"a build tool has a SHA-256 that {BUILD_TOOLS.name} does not list"
+    # build tools are what pyproject.toml names, backend tools what the build asks for as it runs
+    if re.search(r"when installing (?:build|backend) dependencies", text):
+        if "DO NOT MATCH THE HASHES" in text:
+            return f"a build tool has a SHA-256 that {BUILD_TOOLS.name} does not list"
+        if "ResolutionImpossible" in text:
+            return (
+                f"its build does not accept a version {BUILD_TOOLS.name} pins, or that version "
+                "can no longer be fetched"
+            )
     return ""
+
+
+def _build_began(stderr: str | None) -> bool:
+    """Whether pip had the archive, checked, and stopped in its build. A step that only fetches
+    otherwise fails with an error of pip's own."""
+    text = stderr or ""
+    return "subprocess-exited-with-error" in text or "Failed to build " in text
 
 
 def _pin_wheel_requirements(
@@ -1468,6 +1486,8 @@ def _wheel_from_source(
             # pip prepares the archive's metadata here, which already runs its build
             if fault := _build_tool_fault(done.stderr):
                 raise BuildError(f"{label}: {fault}")
+            if _build_began(done.stderr):
+                raise BuildError(f"{label}: its build stopped while pip read the metadata ({_tail(done.stderr)})")
             raise FetchError(f"{label}: the pinned source archive cannot be fetched ({_tail(done.stderr)})")
         archive = _only_file(src, label, "source archive")
     else:

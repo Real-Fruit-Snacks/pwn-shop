@@ -1405,6 +1405,92 @@ def test_a_build_that_stops_over_its_tools_says_so(tmp_path, net, step, stderr, 
     assert not isinstance(err.value, build.FetchError)
 
 
+# The same with pip itself, offline, so that the words build.py looks for are the ones pip writes.
+BACKEND = """
+def get_requires_for_build_wheel(settings=None):
+    return {asks!r}
+
+def prepare_metadata_for_build_wheel(folder, settings=None):
+    import os
+    {crash}
+    info = os.path.join(folder, "src-1.0.dist-info")
+    os.makedirs(info)
+    with open(os.path.join(info, "METADATA"), "w") as f:
+        f.write("Metadata-Version: 2.1\\nName: src\\nVersion: 1.0\\n")
+    return "src-1.0.dist-info"
+
+def build_wheel(folder, settings=None, metadata=None):
+    raise SystemExit("this build never ends well")
+"""
+
+
+def real_sdist(folder, requires=(), asks=(), crash="pass"):
+    files = {
+        "PKG-INFO": "Metadata-Version: 2.1\nName: src\nVersion: 1.0\n",
+        "pyproject.toml": f"[build-system]\nrequires = {list(requires)!r}\n"
+        'build-backend = "backend"\nbackend-path = ["."]\n',
+        "backend.py": BACKEND.format(asks=list(asks), crash=crash),
+    }
+    folder.mkdir()
+    data = tar_gz({f"src-1.0/{name}": text.encode() for name, text in files.items()})
+    (folder / "src-1.0.tar.gz").write_bytes(data)
+    return data
+
+
+def pip_is_at_least(*wanted):
+    done = subprocess.run([sys.executable, "-m", "pip", "--version"], capture_output=True, text=True)
+    found = re.match(r"pip (\d+)\.(\d+)", done.stdout)
+    return found is not None and (int(found[1]), int(found[2])) >= wanted
+
+
+@pytest.mark.skipif(not pip_is_at_least(26, 1), reason="needs pip 26.1 or later")
+@pytest.mark.parametrize(
+    "source, pinned, message",
+    [
+        ({"requires": ["toy"]}, "other", "is not in build-tools.lock"),
+        ({"requires": ["toy==1.0"]}, "other", "is not in build-tools.lock"),
+        ({"asks": ["toy"]}, "other", "is not in build-tools.lock"),
+        ({"requires": ["toy>=2"]}, "toy", "does not accept a version build-tools.lock pins"),
+        ({"asks": ["toy>=2"]}, "toy", "does not accept a version build-tools.lock pins"),
+        ({"requires": ["toy"]}, "changed", "SHA-256 that build-tools.lock does not list"),
+        ({"asks": ["toy"]}, "changed", "SHA-256 that build-tools.lock does not list"),
+        ({"crash": "raise RuntimeError"}, "toy", "its build stopped while pip read the metadata"),
+        ({"requires": ["toy"], "asks": ["toy==1.0"]}, "toy", "building a wheel from src-1.0.tar.gz failed"),
+    ],
+)
+def test_pip_stopping_in_a_build_is_never_a_file_gone_upstream(
+    tmp_path, net, monkeypatch, source, pinned, message
+):
+    links = tmp_path / "links"
+    sdist = real_sdist(links, **source)
+    toy = make_wheel(links, "toy", "1.0").read_bytes()
+    lock = tmp_path / "build-tools.lock"
+    lock.write_text(lock_text([
+        {"toy": ("toy", "1.0", [toy]), "changed": ("toy", "1.0", [b"other bytes"]),
+         "other": ("other", "1.0", [b"other"])}[pinned]
+    ]))
+    monkeypatch.setattr(build, "BUILD_TOOLS", lock)
+    r = src_recipe(tmp_path, net, [("src", "1.0", [sdist])], "src")
+    with pytest.raises(build.BuildError, match=re.escape(message)) as err:
+        build.collect_wheels(r, staged_dir(tmp_path), find_links=links)
+    assert not isinstance(err.value, build.FetchError)
+
+
+@pytest.mark.skipif(not pip_is_at_least(26, 1), reason="needs pip 26.1 or later")
+@pytest.mark.parametrize("gone", [True, False])
+def test_pip_not_getting_the_archive_is_a_file_gone_upstream(tmp_path, net, monkeypatch, gone):
+    links = tmp_path / "links"
+    sdist = real_sdist(links)
+    if gone:
+        (links / "src-1.0.tar.gz").unlink()
+    lock = tmp_path / "build-tools.lock"
+    lock.write_text(lock_text([("toy", "1.0", [b"toy"])]))
+    monkeypatch.setattr(build, "BUILD_TOOLS", lock)
+    r = src_recipe(tmp_path, net, [("src", "1.0", [sdist if gone else b"other bytes"])], "src")
+    with pytest.raises(build.FetchError, match="source archive cannot be fetched"):
+        build.collect_wheels(r, staged_dir(tmp_path), find_links=links)
+
+
 def test_an_archive_that_is_gone_or_changed_is_still_a_fetch_error(tmp_path, net):
     r = src_recipe(tmp_path, net, [("docopt", "0.6.2", [b"source archive"])], "docopt")
     for stderr in (
