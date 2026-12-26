@@ -206,9 +206,9 @@ jobs:
             fi
           done < plan.txt
       - name: Build each package that has no release
-        # A build with no release must build. A recipe with build_from_source runs build tools
-        # that pip fetches without hashes, so this step is given no token, and build.py passes
-        # none on to pip either.
+        # A build with no release must build. A recipe with build_from_source runs its
+        # upstream's build code, with the build tools build-tools.lock pins by hash, so this step
+        # is given no token, and build.py passes none on to pip either.
         run: |
           set -eu
           mapfile -t to_build < to-build.txt
@@ -225,7 +225,7 @@ jobs:
         # Before everything below that runs code CI does not pin: pwn-broker's install, which
         # takes its dependencies from PyPI, and the install check, which starts every packaged
         # tool. Either could change dist/. (A new build of a recipe with build_from_source has
-        # already run its build tools above; that cannot be avoided, since their output is the
+        # already run its build code above; that cannot be avoided, since its output is the
         # package.)
         # The rebuild, kali and publish jobs refuse a dist/ whose files do not give this one
         # SHA-256. It is kept twice: as this step's output, which the steps after it cannot set
@@ -379,7 +379,7 @@ jobs:
         # runtime it requires. If the rebuild cannot fetch an upstream file (build.py exits 3),
         # that tool gets a warning and its published zip is still tested; any other failure,
         # and any difference, fails the job. It holds no token, because rebuilding a recipe with
-        # build_from_source runs unhashed build tools.
+        # build_from_source runs its upstream's build code.
         env:
           PUBLISHED: ${{ needs.packages.outputs.published }}
         run: |

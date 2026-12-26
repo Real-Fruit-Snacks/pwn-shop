@@ -16,7 +16,7 @@ forest/dc01 > tool install certipy
   run   certipy   from any terminal
 ```
 
-- **Pinned packages:** 73 recipes covering Active Directory, enumeration, privesc, pivoting, playbooks, and reporting — every upstream file and git source pinned by size and SHA-256, every wheel by SHA-256. CI rebuilds every published package and compares its contents; source-built wheel metadata can differ where build tools are not hash-pinned.
+- **Pinned packages:** 73 recipes covering Active Directory, enumeration, privesc, pivoting, playbooks, and reporting — every upstream file and git source pinned by size and SHA-256, every wheel by SHA-256, and so are the tools that build a wheel from source. CI rebuilds every published package and compares its contents; in a wheel built from source, only the two files that name the build tool may differ.
 - **Zero Kali pollution:** Python tools run on an isolated `python-3.13` runtime package and never shadow system Python; `finish` in [pwn-broker](https://github.com/Real-Fruit-Snacks/pwn-broker) removes them cleanly.
 - **Offline mirror ready:** Run `sh fetch.sh ~/pwn-packages` to verify and mirror the entire published index locally (`tools_index` in `/opt/pwn-broker/config.toml`).
 - **CI verified in Kali:** Every package is tested with `pwn-broker`'s installer inside an offline Kali Linux container before publishing.

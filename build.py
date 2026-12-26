@@ -75,6 +75,8 @@ REQUIREMENTS_IN = "requirements.in"
 REQUIREMENTS_LOCK = "requirements.lock"
 OVERRIDES_IN = "overrides.in"
 WHEELS_LOCK = "wheels.lock"
+# what a build from source is built with, every file by hash; docs/guide.md says how to renew it
+BUILD_TOOLS = Path(__file__).resolve().parent / "build-tools.lock"
 # the package's own lock: pwn-broker reads exactly this shape and nothing else
 LOCK_LIMIT = 1024 * 1024
 _LOCK_LINE = re.compile(
@@ -1168,8 +1170,8 @@ def _logical_lines(text: str) -> list[str]:
     return lines
 
 
-def read_requirements_lock(path: Path, tool: str) -> list[Pin]:
-    again = f"resolve it again with: python build.py lock {tool}"
+def read_requirements_lock(path: Path, tool: str, again: str = "") -> list[Pin]:
+    again = again or f"resolve it again with: python build.py lock {tool}"
     if not path.is_file():
         raise BuildError(f"{tool}: {path.name} is missing; {again}")
     try:
@@ -1286,8 +1288,8 @@ def _check_wheel(path: Path, pin: Pin, python: str, *, built: bool = False) -> N
 def _tool_env(tool: str) -> dict[str, str]:
     # the caller's pip and uv settings (index, config, require-virtualenv) must not change
     # what a build collects. And no token goes with them: building a wheel from source runs
-    # that archive's build code and build tools pip fetched without hashes, and neither has
-    # any use for GH_TOKEN, GITHUB_TOKEN or whatever else CI holds under a name ending in TOKEN
+    # that archive's build code, which has no use for GH_TOKEN, GITHUB_TOKEN or whatever else
+    # CI holds under a name ending in TOKEN
     env = {
         k: v for k, v in os.environ.items()
         if not k.upper().startswith(("PIP_", "UV_")) and not k.upper().endswith("TOKEN")
@@ -1342,9 +1344,33 @@ def _only_file(folder: Path, label: str, what: str) -> Path:
     return files[0]
 
 
-# What is pinned: the source archive is fetched with --require-hashes. The build's own
-# requirements (setuptools and the like) are fetched by pip's build isolation without hashes,
-# and the build runs the dependency's setup code here; that is why a recipe must opt in by name.
+# What is pinned: the source archive, fetched with --require-hashes, and the build's own
+# requirements (setuptools and the like), which pip's build isolation takes from
+# build-tools.lock alone: one hash in a build constraint makes pip refuse every build
+# requirement that has none. The build still runs the dependency's setup code here; that is why
+# a recipe must opt in by name.
+def _build_tools() -> list[str]:
+    """pip's options for a step that runs a source archive's build. The lock is read first, so a
+    line without a hash is an error here, whatever pip would make of it."""
+    read_requirements_lock(BUILD_TOOLS, "build tools", "docs/guide.md says how to make it again")
+    return ["--build-constraint", str(BUILD_TOOLS)]
+
+
+def _build_tool_fault(stderr: str | None) -> str:
+    """What to say when pip stopped over the build tools and not over the archive, else ""."""
+    text = stderr or ""
+    if "no such option: --build-constraint" in text:
+        return "pip 26.1 or later is needed to build from source; upgrade pip and build again"
+    if "all requirements must have their versions pinned" in text:
+        return (
+            f"a tool its build needs is not in {BUILD_TOOLS.name} (or pip is older than 26.1, "
+            "which cannot use that file)"
+        )
+    if "when installing build dependencies" in text and "DO NOT MATCH THE HASHES" in text:
+        return f"a build tool has a SHA-256 that {BUILD_TOOLS.name} does not list"
+    return ""
+
+
 def _pin_wheel_requirements(
     path: Path, sources: list[WheelSource], overrides: Path | None = None
 ) -> None:
@@ -1428,6 +1454,7 @@ def _wheel_from_source(
 ) -> Path:
     label = f"{pin.name} {pin.version}"
     req = tmp / f"req-{index}.txt"
+    tools = _build_tools()
     if wheel is None:
         src = tmp / f"src-{index}"
         src.mkdir()
@@ -1435,9 +1462,12 @@ def _wheel_from_source(
         done = _sh(
             run,
             _pip("download", find_links, "--no-binary", pin.name, "--no-deps", "--require-hashes",
-                 "-r", str(req), "--dest", str(src)),
+                 *tools, "-r", str(req), "--dest", str(src)),
         )  # fmt: skip
         if done.returncode != 0:
+            # pip prepares the archive's metadata here, which already runs its build
+            if fault := _build_tool_fault(done.stderr):
+                raise BuildError(f"{label}: {fault}")
             raise FetchError(f"{label}: the pinned source archive cannot be fetched ({_tail(done.stderr)})")
         archive = _only_file(src, label, "source archive")
     else:
@@ -1457,10 +1487,12 @@ def _wheel_from_source(
     out.mkdir()
     done = _sh(
         run,
-        _pip("wheel", find_links, "--no-deps", "--wheel-dir", str(out), str(archive)),
+        _pip("wheel", find_links, "--no-deps", *tools, "--wheel-dir", str(out), str(archive)),
         extra_env=wheel.env if wheel else None,
     )
     if done.returncode != 0:
+        if fault := _build_tool_fault(done.stderr):
+            raise BuildError(f"{label}: {fault}")
         raise BuildError(f"{label}: building a wheel from {archive.name} failed ({_tail(done.stderr)})")
     built = _only_file(out, label, "built wheel")
     _pin_wheel_requirements(built, requirements or [], overrides)
@@ -2025,7 +2057,7 @@ def _wheel_payload(data: bytes, label: str) -> dict[str, tuple[int, str]]:
     """Name -> (size, SHA-256) of what a wheel installs: every file in it but WHEEL and RECORD.
 
     WHEEL names the build tool and its version, and RECORD holds WHEEL's hash, so those two
-    differ whenever the unpinned build tools move. Everything else is the distribution: its
+    differ whenever build-tools.lock moves. Everything else is the distribution: its
     code, its metadata and its entry points. The .dist-info folder is named without its
     spelling of the distribution, which the build tools also decide.
     """
@@ -2074,7 +2106,7 @@ def _zip_digests(zip_path: Path, left_out: list[str]) -> dict[str, tuple[int, st
                     raise BuildError(f"{zip_path.name}: {name} appears more than once")
                 if _left_out_wheel(name, left_out):
                     # built from source: the file's bytes differ by nature, and its name's
-                    # spelling and tags with the build tools, which are not pinned. Its
+                    # spelling and tags with the build tools, which may be newer. Its
                     # distribution, its version and the files it installs are what count
                     wheel = _WHEEL.fullmatch(name.rpartition("/")[2])
                     key = f"wheels/{_norm_name(wheel['name'])}=={wheel['version']}"
@@ -2852,6 +2884,8 @@ def main(argv: list[str] | None = None, *, run: Run = subprocess.run) -> int:
                 recipe = load_recipe(folder)
                 if not (folder / "LICENSE").is_file():
                     raise BuildError(f"{recipe.name}: the recipe folder has no LICENSE file")
+                if recipe.build_from_source:
+                    _build_tools()
                 print(f"ok {recipe.name} {recipe.version}-{recipe.build}")
             for zip_path in sorted(Path(args.out).glob("*.zip")):
                 validate(zip_path)

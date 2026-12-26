@@ -316,3 +316,19 @@ def test_lock_option_line_is_caught(tmp_path):
 def test_lock_unpinned_source_build_is_caught(tmp_path):
     lock = broken_lock(tmp_path, lambda ls: ls)
     assert lock_problems(lock, ["nothere"]) == ["build_from_source nothere is not pinned"]
+
+
+# ---- what a build from source is built with
+
+
+def test_the_build_tools_are_pinned_and_none_is_missing():
+    asked = build.BUILD_TOOLS.with_name("build-tools.in").read_text(encoding="utf-8")
+    names = [re.match(r"[A-Za-z0-9._-]+", ln)[0] for ln in asked.splitlines() if ln and ln[0] != "#"]
+    assert "setuptools" in names, "pip builds an archive that names no build tool with setuptools"
+    assert lock_problems(build.BUILD_TOOLS, names) == []
+
+
+def test_ci_installs_a_pip_that_can_read_the_build_tools():
+    pins = build.read_requirements_lock(build.BUILD_TOOLS.with_name("ci-requirements.txt"), "CI")
+    pip = next(p.version for p in pins if p.name == "pip")
+    assert tuple(int(n) for n in pip.split(".")[:2]) >= (26, 1)

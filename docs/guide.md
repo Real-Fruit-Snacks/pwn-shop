@@ -32,7 +32,7 @@ On Linux:
 
 ```sh
 python3 -m venv .venv
-.venv/bin/pip install tomli-w
+.venv/bin/pip install --upgrade pip tomli-w
 .venv/bin/python build.py build
 ```
 
@@ -180,11 +180,23 @@ A minimal `tool install <name>` installs hard ordinary dependencies and runtimes
 
 ## Git source dependencies
 
-A Python package that upstream does not publish to PyPI can use a `[[wheel_source]]` for the tool or one of its dependencies. Each entry pins the distribution name, the version its archive builds, and the archive's HTTPS URL, size and SHA-256. The name must also occur in `build_from_source`, because building it runs upstream's build code and fetches build requirements without hashes. Only pure-Python wheels are accepted. An optional `env` table supports a fixed build setting such as `POETRY_DYNAMIC_VERSIONING_BYPASS`.
+A Python package that upstream does not publish to PyPI can use a `[[wheel_source]]` for the tool or one of its dependencies. Each entry pins the distribution name, the version its archive builds, and the archive's HTTPS URL, size and SHA-256. The name must also occur in `build_from_source`, because building it runs upstream's build code. Only pure-Python wheels are accepted. An optional `env` table supports a fixed build setting such as `POETRY_DYNAMIC_VERSIONING_BYPASS`.
 
 When the tool's own metadata would otherwise resolve a Git dependency at a moving branch, `overrides.in` supplies the same pinned archive URLs to `uv`. The committed `requirements.lock` still contains only ordinary `name==version` lines with hashes. When a built wheel's `Requires-Dist` names one of those direct Git dependencies, the builder rewrites just that entry to the exact bundled version and updates `RECORD`; source code is not changed. NetExec uses this for its four custom Git dependencies.
 
 Plain version constraints in `overrides.in`, such as `markupsafe>=3.0.4,<4`, are also applied to a source-built wheel's `Requires-Dist` entries, with any original environment marker preserved. This keeps the wheel's metadata consistent with the locked wheels when an older package cannot use the runtime's dependency versions. BOFHound uses this for MarkupSafe, CFFI, cryptography, pyOpenSSL, pyasn1, Flask and Werkzeug, and cred-spray for pyasn1; their own source is unchanged.
+
+## Build tools
+
+What a build from source is built with (`setuptools`, `poetry-core`, `hatchling` and what they need) comes from `build-tools.lock`, one file for every recipe, with each version and its SHA-256. pip reads it with `--build-constraint`, which needs pip 26.1 or later, and refuses a build tool the file does not list or whose hash differs. It is in no package and on no card, so raising a version there needs no new `build`.
+
+To raise the versions, or after adding a tool to `build-tools.in` because a recipe's build asks for one, make the file again with `uv`:
+
+```sh
+uv pip compile build-tools.in --generate-hashes --upgrade --python-version 3.12 --python-platform x86_64-manylinux2014 --no-header --no-annotate -o build-tools.lock
+```
+
+CI then builds every published package again and compares it. If a new version changes what a wheel installs, such as its metadata, that comparison fails: keep the older version, or raise the `build` of the packages it names.
 
 ## .NET source builds
 
@@ -231,7 +243,7 @@ Some versions are dates rather than upstream release numbers: `targetedkerberoas
 | `python build.py lock [tool ...]` | Resolve a Python tool's `requirements.in` into `requirements.lock` for its runtime's Python (needs `uv`) |
 | `python build.py index <cards> --base-url <pattern>` | Write an index from a folder of cards |
 | `python build.py plan` | List each recipe's name, release tag and zip name |
-| `python build.py compare <built card> <published card> <built zip> <published zip>` | Fail if a rebuilt package differs from the published one for the same build. The whole card is compared, so any changed byte shows; only if the recipe has `build_from_source` are the zips compared member by member instead. A wheel of one of those distributions is compared by its distribution, its version and every file in it except `WHEEL` and `RECORD`, which name the unpinned build tool, and its `wheels.lock` line by name and version without the hash |
+| `python build.py compare <built card> <published card> <built zip> <published zip>` | Fail if a rebuilt package differs from the published one for the same build. The whole card is compared, so any changed byte shows; only if the recipe has `build_from_source` are the zips compared member by member instead. A wheel of one of those distributions is compared by its distribution, its version and every file in it except `WHEEL` and `RECORD`, which name the build tool and its version, and its `wheels.lock` line by name and version without the hash |
 | `python build.py notes <card>` | Print a release's notes |
 
 `build`, `check` and `lock` take `--recipes`, `--out` and `--cache`; downloads are kept in `.cache/`, each under its SHA-256. `build` refuses to write an index whose runtime, ordinary dependency or package-backed backend target is not in the folder: build those packages into the same folder, or pass `--skip-index` to get the zip and its card with no index, as CI does when it rebuilds one published package to compare it. Apt-backed providers are system packages, not folder-index targets. A download that fails or does not match its pin exits with status 3, any other failure with 1.
@@ -245,7 +257,7 @@ CI runs on pushes to `main` and on pull requests. A push run is never cancelled,
 - `art` (README panel): `docs/art/make-panel.py` run again, a failure if the SVG files differ from the committed ones, and the panel's unit test, which skips in `test` because that job does not install `fonttools`.
 - `changes`: whether the run needs `packages`, `rebuild`, `kali` and `publish`. It does not when nothing but the documentation or the tests changed since the last push run that passed (for a pull request, since the branch it would be merged into); those four are then skipped. A build with no release, or a commit it cannot compare with, always needs them. `.github/scripts/package-changes.py` decides, and names what it leaves out, so a new kind of file counts.
 - `packages`, on Python 3.12, 3.13 and 3.14: a build that already has a release is downloaded and tested from its published bytes, so CI and a user never see different files under one tag. A build with no release must build. The job installs .NET SDK 9.0.320 for Rubeus. After `build.py check`, the Python 3.13 leg records one SHA-256 of the packages and keeps them for `rebuild`, `kali` and `publish`, and writes, and throws away, the index `publish` would write, from the card of every release and of each build about to be published: a history that the index refuses stops the run here, before anything is released. Then `.github/scripts/install-check.py` installs every package with pwn-broker's own code: a tool the way `tool install` does it, after its ordinary dependencies and runtime, each command started with `--help` or `-h`, and everything removed again. Minimal installs do not select optional backends, and the checks never run apt. A Python command that fails only because it reads terminal modes gets one retry with a pseudo-terminal; every other traceback still fails.
-- `rebuild`, beside `kali`: each published build built again, once, one tool at a time with `--skip-index`, and compared with the published one, so a recipe that changed without its `build` going up fails. If an upstream file can no longer be fetched or matched, that rebuild is a warning and the published zip is still tested. The rebuild of a recipe with `build_from_source` runs build tools that no hash pins, which is why it has a runner of its own and a step with no token; `build.py` passes no variable whose name ends in `TOKEN` to pip or uv either.
+- `rebuild`, beside `kali`: each published build built again, once, one tool at a time with `--skip-index`, and compared with the published one, so a recipe that changed without its `build` going up fails. If an upstream file can no longer be fetched or matched, that rebuild is a warning and the published zip is still tested. The rebuild of a recipe with `build_from_source` runs upstream's build code, which is why it has a runner of its own and a step with no token; `build.py` passes no variable whose name ends in `TOKEN` to pip or uv either.
 - `kali`: the official Kali image (not pinned, on purpose), with pwn-broker installed in it. The container's network is switched off, the check confirms that nothing resolves or answers, then each recipe's current build is installed from the built folder index with pwn-broker's own code and each command started with `--help` or `-h`. Older builds are not tested there. The evidence folder is uploaded whatever the result.
 - `publish`, on `main` only, after every other job: so a build that fails on the Kali of the day is not published. It publishes one GitHub release per new build, tagged `<tool>-v<version>-<build>` and holding the zip, `SHA256SUMS.txt` and a card, with notes from `build.py notes`. Then it rebuilds the index from every release's card and replaces `index.toml` on the release tagged `index`, only when it changed. `gh release create` makes a draft, uploads the files and then publishes it, so a run that stops in between leaves a draft. A draft is not a release anywhere in CI: it is not counted as published and its card is not indexed, and `publish` deletes a draft of the tag it is about to make, so the next run publishes that build whole.
 - `result`: passes when every other job but `publish` passed or was not needed. A rule that requires CI before `main` moves needs only this name.
