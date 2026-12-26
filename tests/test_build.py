@@ -1624,7 +1624,8 @@ def test_a_version_for_another_python_is_the_pinned_one_however_its_file_spells_
 
 def test_what_pip_says_is_read_without_color_and_without_its_general_advice(monkeypatch):
     monkeypatch.setenv("FORCE_COLOR", "1")
-    assert "FORCE_COLOR" not in build._tool_env("pip")
+    monkeypatch.setenv("TTY_COMPATIBLE", "1")
+    assert not {"FORCE_COLOR", "TTY_COMPATIBLE"} & set(build._tool_env("pip"))
     said = "ERROR: a tool is gone\nerror: subprocess-exited-with-error\n\nnote: not a problem with pip.\nhint: See above"
     assert build._tail(said) == "ERROR: a tool is gone / error: subprocess-exited-with-error"
     assert build._tail("note: only this") == "note: only this"
