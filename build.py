@@ -1150,6 +1150,8 @@ def _same_version(a: str, b: str) -> bool:
 
 def _tail(text: str | None) -> str:
     lines = [ln.strip() for ln in (text or "").splitlines() if ln.strip()]
+    # pip's general advice comes after the line that says what went wrong
+    lines = [ln for ln in lines if not ln.startswith(("note:", "hint:"))] or lines
     return " / ".join(lines[-2:]) or "no output"
 
 
@@ -1293,6 +1295,7 @@ def _tool_env(tool: str) -> dict[str, str]:
     env = {
         k: v for k, v in os.environ.items()
         if not k.upper().startswith(("PIP_", "UV_")) and not k.upper().endswith("TOKEN")
+        and k.upper() != "FORCE_COLOR"  # its codes would stand between the words read below
     }
     env["PIP_CONFIG_FILE"] = os.devnull
     env["PIP_DISABLE_PIP_VERSION_CHECK"] = "1"
@@ -1370,8 +1373,9 @@ def _build_tool_fault(stderr: str | None) -> str:
             f"a tool its build needs is not in {BUILD_TOOLS.name} (or pip is older than 26.1, "
             "which cannot use that file)"
         )
-    # build tools are what pyproject.toml names, backend tools what the build asks for as it runs
-    if re.search(r"when installing (?:build|backend) dependencies", text):
+    # Build tools are what pyproject.toml names, backend tools what the build asks for as it runs.
+    # The last is pip's word for both when it installs them itself, not yet its default.
+    if re.search(r"when installing (?:build|backend) dependencies|failed-build-dependency-install", text):
         if "DO NOT MATCH THE HASHES" in text:
             return f"a build tool has a SHA-256 that {BUILD_TOOLS.name} does not list"
         if "ResolutionImpossible" in text:
@@ -1382,11 +1386,35 @@ def _build_tool_fault(stderr: str | None) -> str:
     return ""
 
 
-def _build_began(stderr: str | None) -> bool:
-    """Whether pip had the archive, checked, and stopped in its build. A step that only fetches
-    otherwise fails with an error of pip's own."""
-    text = stderr or ""
-    return "subprocess-exited-with-error" in text or "Failed to build " in text
+# pip's words for a file that is gone from the index, was replaced, or did not arrive.
+_NOT_FETCHED = re.compile(
+    r"No matching distribution found for"
+    r"|DO NOT MATCH THE HASHES"
+    r"|HTTP error \d+ while getting"
+    r"|connection-failed|connection-timeout|ssl-verification-failed|incomplete-download"
+    r"|pip\._vendor\.(?:urllib3|requests)\.exceptions\."
+)
+
+
+# What pip prints once it has the archive, checked, and starts on its build.
+_BUILD_BEGAN = re.compile(
+    r"^\s*(?:Installing build dependencies|Getting requirements to build|Preparing metadata)", re.M
+)
+
+
+def _not_fetched(done: subprocess.CompletedProcess[str], pin: Pin) -> bool:
+    """Whether pip could not get the pinned archive. CI lets a rebuild pass with a warning then, so
+    pip has to say it in words known here; whatever else stops pip is a build that is broken."""
+    text = done.stderr or ""
+    # a build may print any of the words above, and pip says "No matching distribution" too when
+    # it does not accept the metadata that came out
+    if _BUILD_BEGAN.search(done.stdout or ""):
+        return False
+    # the index has the pinned version, but this Python may not use it
+    ignored = re.search(r"Ignored the following versions that require a different python version:(.*)", text)
+    if ignored and f" {pin.version} Requires-Python " in ignored[1]:
+        return False
+    return _NOT_FETCHED.search(text) is not None
 
 
 def _pin_wheel_requirements(
@@ -1486,9 +1514,9 @@ def _wheel_from_source(
             # pip prepares the archive's metadata here, which already runs its build
             if fault := _build_tool_fault(done.stderr):
                 raise BuildError(f"{label}: {fault}")
-            if _build_began(done.stderr):
-                raise BuildError(f"{label}: its build stopped while pip read the metadata ({_tail(done.stderr)})")
-            raise FetchError(f"{label}: the pinned source archive cannot be fetched ({_tail(done.stderr)})")
+            if _not_fetched(done, pin):
+                raise FetchError(f"{label}: the pinned source archive cannot be fetched ({_tail(done.stderr)})")
+            raise BuildError(f"{label}: pip stopped while it read the archive's metadata ({_tail(done.stderr)})")
         archive = _only_file(src, label, "source archive")
     else:
         if not _same_version(pin.version, wheel.version):
