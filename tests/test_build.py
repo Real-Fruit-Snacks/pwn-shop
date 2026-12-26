@@ -1389,6 +1389,10 @@ def test_build_tools_that_are_not_pinned_stop_the_build_before_pip_runs(
         ("ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE.\n"
          "ERROR: Failed to build 'x' when installing build dependencies\n",
          "build-tools.lock does not list"),
+        # what pip writes when it installs the tools itself, without another pip
+        ("error: failed-build-dependency-install\n\n"
+         "ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE.\n",
+         "build-tools.lock does not list"),
     ],
 )
 def test_a_build_that_stops_over_its_tools_says_so(tmp_path, net, step, stderr, message):
@@ -1605,10 +1609,11 @@ def test_the_words_for_an_archive_that_did_not_come_count_only_as_pips_own(said)
 
 @pytest.mark.parametrize(
     "version, listed, same",
-    [("1.0", "1.0.0", True), ("1.0.0", "1", True), ("1.10", "1.1", False), ("1.0", "1.0.1", False),
-     ("2!1.0", "2!1.0.0", True), ("1.0-RC1", "1.0rc1", True), ("10", "1", False)],
+    [("1.0", "1.0.0", True), ("1.0.0", "1", True), ("0.9", "0.09", True), ("2020.1.5", "2020.01.05", True),
+     ("2!1.0", "2!1.0.0", True), ("1.0b1", "1.0-beta1", True), ("1.10", "1.1", False), ("1.1", "21.1", False),
+     ("1.0", "1.0.1", False), ("10", "1", False)],
 )
-def test_a_version_for_another_python_is_the_pinned_one_whatever_its_zeros(version, listed, same):
+def test_a_version_for_another_python_is_the_pinned_one_however_its_file_spells_it(version, listed, same):
     said = (
         "ERROR: Ignored the following versions that require a different python version: "
         f"0.9 Requires-Python <3; {listed} Requires-Python >=99\nERROR: No matching distribution found for src=={version}"
