@@ -1386,13 +1386,15 @@ def _build_tool_fault(stderr: str | None) -> str:
     return ""
 
 
-# pip's words for a file that is gone from the index, was replaced, or did not arrive.
+# pip's words for a file that is gone from the index, was replaced, or did not arrive. Each starts
+# its line: further on, a message quotes what the archive's own files say.
 _NOT_FETCHED = re.compile(
-    r"No matching distribution found for"
-    r"|DO NOT MATCH THE HASHES"
-    r"|HTTP error \d+ while getting"
-    r"|connection-failed|connection-timeout|ssl-verification-failed|incomplete-download"
-    r"|pip\._vendor\.(?:urllib3|requests)\.exceptions\."
+    r"^ERROR: No matching distribution found for "
+    r"|^ERROR: THESE PACKAGES DO NOT MATCH THE HASHES "
+    r"|^ERROR: Could not install requirement .* because of HTTP error \d+ "
+    r"|^error: (?:(?:proxy-)?connection-failed|connection-timeout|ssl-verification-failed|incomplete-download)\s*$"
+    r"|^pip\._vendor\.(?:urllib3|requests)\.exceptions\.",
+    re.M,
 )
 
 
@@ -1400,6 +1402,15 @@ _NOT_FETCHED = re.compile(
 _BUILD_BEGAN = re.compile(
     r"^\s*(?:Installing build dependencies|Getting requirements to build|Preparing metadata)", re.M
 )
+
+
+def _release(version: str) -> list[int]:
+    """A version's numbers without the zeros at the end: to pip, 1.0 and 1.0.0 are one version."""
+    found = re.match(r"v?(?:\d+!)?([\d.]+)", version)
+    numbers = [int(number) for number in found[1].split(".") if number] if found else []
+    while numbers and numbers[-1] == 0:
+        numbers.pop()
+    return numbers
 
 
 def _not_fetched(done: subprocess.CompletedProcess[str], pin: Pin) -> bool:
@@ -1411,8 +1422,8 @@ def _not_fetched(done: subprocess.CompletedProcess[str], pin: Pin) -> bool:
     if _BUILD_BEGAN.search(done.stdout or ""):
         return False
     # the index has the pinned version, but this Python may not use it
-    ignored = re.search(r"Ignored the following versions that require a different python version:(.*)", text)
-    if ignored and f" {pin.version} Requires-Python " in ignored[1]:
+    ignored = re.search(r"^ERROR: Ignored the following versions that require a different python version:(.*)", text, re.M)
+    if ignored and _release(pin.version) in map(_release, re.findall(r"(\S+) Requires-Python ", ignored[1])):
         return False
     return _NOT_FETCHED.search(text) is not None
 

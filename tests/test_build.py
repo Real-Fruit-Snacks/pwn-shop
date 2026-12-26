@@ -1460,6 +1460,12 @@ def pip_is_at_least(*wanted):
         ({"asks": ["toy"]}, "changed", "SHA-256 that build-tools.lock does not list"),
         ({"requires": ["toy"], "asks": ["toy>=2"]}, "toy", "pip stopped while it read the archive's metadata"),
         ({"requires": ["not a name"]}, "toy", "pip stopped while it read the archive's metadata"),
+        # pip quotes the requirement it cannot read, here with words of its own
+        ({"requires": ["connection-timeout=>1"]}, "toy", "pip stopped while it read the archive's metadata"),
+        (
+            {"requires": ["No matching distribution found for x"]},
+            "toy", "pip stopped while it read the archive's metadata",
+        ),
         ({"backend": "gone"}, "toy", "pip stopped while it read the archive's metadata"),
         ({"field": "Requires-Python: >=99"}, "toy", "pip stopped while it read the archive's metadata"),
         ({"field": "Requires-Dist: not a name"}, "toy", "pip stopped while it read the archive's metadata"),
@@ -1536,23 +1542,23 @@ class Upstream(http.server.BaseHTTPRequestHandler):
         ('<a href="http://127.0.0.1:{closed}/src-1.0.tar.gz">src-1.0.tar.gz</a>', True),
         # another version is not for this Python, and the pinned one is gone
         ('<a href="http://127.0.0.1:{port}/404/src-2.0.tar.gz" data-requires-python="&gt;=99">src-2.0.tar.gz</a>', True),
-        # the pinned version is there, but not for this Python
+        # the pinned version is there, also when its file has more zeros, but not for this Python
+        ('<a href="http://127.0.0.1:{port}/404/src-1.0.0.tar.gz" data-requires-python="&gt;=99">src-1.0.0.tar.gz</a>', False),
         ('<a href="http://127.0.0.1:{port}/404/src-1.0.tar.gz" data-requires-python="&gt;=99">src-1.0.tar.gz</a>', False),
     ],
-    ids=["404", "503", "cut short", "hung up", "refused", "other version", "other Python"],
+    ids=["404", "503", "cut short", "hung up", "refused", "other version", "other Python, 1.0.0", "other Python"],
 )
 def test_pip_not_reaching_the_archive_is_a_file_gone_upstream(tmp_path, net, monkeypatch, links, gone):
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Upstream)
-    with socket.socket() as unused:
-        unused.bind(("127.0.0.1", 0))
-        closed = unused.getsockname()[1]
+    closed = socket.socket()
+    closed.bind(("127.0.0.1", 0))  # ours until the end, and nobody answers there
     page = tmp_path / "links.html"
-    page.write_text(f"<!doctype html><html><body>{links.format(port=server.server_port, closed=closed)}</body></html>")
+    page.write_text(f"<!doctype html><html><body>{links.format(port=server.server_port, closed=closed.getsockname()[1])}</body></html>")
     lock = tmp_path / "build-tools.lock"
     lock.write_text(lock_text([("toy", "1.0", [b"toy"])]))
     monkeypatch.setattr(build, "BUILD_TOOLS", lock)
     tool_env = build._tool_env
-    once = {"PIP_RETRIES": "0", "PIP_RESUME_RETRIES": "0", "NO_PROXY": "*"}
+    once = {"PIP_RETRIES": "0", "PIP_RESUME_RETRIES": "0", "NO_PROXY": "*", "no_proxy": "*"}
     monkeypatch.setattr(build, "_tool_env", lambda tool: {**tool_env(tool), **once})
     r = src_recipe(tmp_path, net, [("src", "1.0", [b"source archive"])], "src")
     thread = threading.Thread(target=server.serve_forever)
@@ -1564,7 +1570,51 @@ def test_pip_not_reaching_the_archive_is_a_file_gone_upstream(tmp_path, net, mon
         server.shutdown()
         thread.join()
         server.server_close()
+        closed.close()
     assert isinstance(err.value, build.FetchError) is gone, err.value
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "ERROR: No matching distribution found for src==1.0",
+        "ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE.",
+        "ERROR: Could not install requirement src==1.0 from https://x/src-1.0.tar.gz (from -r r.txt (line 1)) "
+        "because of HTTP error 404 Client Error: Not Found for url: https://x/src-1.0.tar.gz",
+        "error: connection-failed",
+        "error: proxy-connection-failed",
+        "error: connection-timeout",
+        "error: ssl-verification-failed",
+        "error: incomplete-download",
+        "pip._vendor.urllib3.exceptions.ProtocolError: ('Connection broken')",
+        "pip._vendor.requests.exceptions.ConnectionError: ('Connection aborted.')",
+    ],
+)
+def test_the_words_for_an_archive_that_did_not_come_count_only_as_pips_own(said):
+    pin = build.Pin("src", "1.0", [])
+
+    def not_fetched(stderr, stdout=""):
+        return build._not_fetched(subprocess.CompletedProcess([], 1, stdout, stderr), pin)
+
+    assert not_fetched(f"WARNING: Retrying\n{said}\n")
+    # not when a message quotes them, and not once pip has the archive and builds
+    assert not not_fetched(f"error: invalid-pyproject-build-system-requires\n\n    It contains '{said}'\n    {said}\n")
+    for step in ("Installing build dependencies", "Getting requirements to build wheel", "Preparing metadata"):
+        assert not not_fetched(said, f"Collecting src==1.0\n  {step} ... error\n")
+
+
+@pytest.mark.parametrize(
+    "version, listed, same",
+    [("1.0", "1.0.0", True), ("1.0.0", "1", True), ("1.10", "1.1", False), ("1.0", "1.0.1", False),
+     ("2!1.0", "2!1.0.0", True), ("1.0-RC1", "1.0rc1", True), ("10", "1", False)],
+)
+def test_a_version_for_another_python_is_the_pinned_one_whatever_its_zeros(version, listed, same):
+    said = (
+        "ERROR: Ignored the following versions that require a different python version: "
+        f"0.9 Requires-Python <3; {listed} Requires-Python >=99\nERROR: No matching distribution found for src=={version}"
+    )
+    done = subprocess.CompletedProcess([], 1, "", said)
+    assert build._not_fetched(done, build.Pin("src", version, [])) is not same
 
 
 def test_what_pip_says_is_read_without_color_and_without_its_general_advice(monkeypatch):
