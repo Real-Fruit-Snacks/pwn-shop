@@ -32,14 +32,14 @@ Looking for the desktop terminal? Get [pwn-term](https://real-fruit-snacks.githu
 - [Project Page (pwn handbook)](https://real-fruit-snacks.github.io/pwn-shop/)
 - [All 73 Packages, Offline Mirror, Configuration & Known Issues](docs/PACKAGES.md)
 - [Package Format & Build Guide](docs/guide.md) · [Tested Record & Limits](docs/tested.md)
-- [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+- [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](https://github.com/Real-Fruit-Snacks/pwn-shop/security/policy)
 - [Issues](https://github.com/Real-Fruit-Snacks/pwn-shop/issues): questions and bug reports
 
 ## Reporting an issue
 
 Keep personal details and private system names out of public reports.
 Check screenshots for account details before sharing them.
-Use the [security policy](SECURITY.md) for sensitive reports.
+Use the [security policy](https://github.com/Real-Fruit-Snacks/pwn-shop/security/policy) for sensitive reports.
 
 ## License
 
