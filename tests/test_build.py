@@ -1450,6 +1450,7 @@ def pip_is_at_least(*wanted):
         ({"requires": ["toy"]}, "other", "is not in build-tools.lock"),
         ({"requires": ["toy==1.0"]}, "other", "is not in build-tools.lock"),
         ({"asks": ["toy"]}, "other", "is not in build-tools.lock"),
+        ({"requires": ["other"]}, "other", "does not accept a version build-tools.lock pins, or that"),
         ({"requires": ["toy>=2"]}, "toy", "does not accept a version build-tools.lock pins"),
         ({"asks": ["toy>=2"]}, "toy", "does not accept a version build-tools.lock pins"),
         ({"requires": ["toy"]}, "changed", "SHA-256 that build-tools.lock does not list"),
