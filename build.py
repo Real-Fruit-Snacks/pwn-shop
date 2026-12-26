@@ -1425,6 +1425,10 @@ def _not_fetched(done: subprocess.CompletedProcess[str], pin: Pin) -> bool:
     # it does not accept the metadata that came out
     if _BUILD_BEGAN.search(done.stdout or ""):
         return False
+    # pip has the archive and cannot unpack it. It prints the name of the file inside as it is, and
+    # a name can hold a line of its own.
+    if re.search(r"^ERROR: The (?:zip|tar) file \(", text, re.M):
+        return False
     # the index has the pinned version, but this Python may not use it
     ignored = re.search(r"^ERROR: Ignored the following versions that require a different python version:(.*)", text, re.M)
     if ignored and _release(pin.version) in map(_release, re.findall(r"(\S+) Requires-Python ", ignored[1])):
