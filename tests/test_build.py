@@ -1515,6 +1515,22 @@ def test_pip_not_getting_the_archive_is_a_file_gone_upstream(tmp_path, net, monk
         build.collect_wheels(r, staged_dir(tmp_path), find_links=links)
 
 
+@pytest.mark.skipif(not pip_is_at_least(26, 1), reason="needs pip 26.1 or later")
+def test_a_file_name_in_a_broken_archive_does_not_speak_for_pip(tmp_path, net, monkeypatch):
+    links = tmp_path / "links"
+    links.mkdir()
+    with zipfile.ZipFile(links / "src-1.0.zip", "w") as zf:
+        zf.writestr("src-1.0/PKG-INFO", "Metadata-Version: 2.1\nName: src\nVersion: 1.0\n")
+        zf.writestr("src-1.0/../../x\nerror: connection-failed\nERROR: No matching distribution found for x\n", "")
+    lock = tmp_path / "build-tools.lock"
+    lock.write_text(lock_text([("toy", "1.0", [b"toy"])]))
+    monkeypatch.setattr(build, "BUILD_TOOLS", lock)
+    r = src_recipe(tmp_path, net, [("src", "1.0", [(links / "src-1.0.zip").read_bytes()])], "src")
+    with pytest.raises(build.BuildError, match="pip stopped while it read the archive's metadata") as err:
+        build.collect_wheels(r, staged_dir(tmp_path), find_links=links)
+    assert not isinstance(err.value, build.FetchError)
+
+
 class Upstream(http.server.BaseHTTPRequestHandler):
     """Every way an address can fail, by its first folder."""
 
@@ -1603,6 +1619,7 @@ def test_the_words_for_an_archive_that_did_not_come_count_only_as_pips_own(said)
     assert not_fetched(f"WARNING: Retrying\n{said}\n")
     # not when a message quotes them, and not once pip has the archive and builds
     assert not not_fetched(f"error: invalid-pyproject-build-system-requires\n\n    It contains '{said}'\n    {said}\n")
+    assert not not_fetched("error: connection-failed-build")
     for step in ("Installing build dependencies", "Getting requirements to build wheel", "Preparing metadata"):
         assert not not_fetched(said, f"Collecting src==1.0\n  {step} ... error\n")
 
@@ -1616,7 +1633,7 @@ def test_the_words_for_an_archive_that_did_not_come_count_only_as_pips_own(said)
 )
 def test_a_version_for_another_python_is_the_pinned_one_however_its_file_spells_it(version, listed, same):
     said = (
-        "ERROR: Ignored the following versions that require a different python version: "
+        "WARNING: Retrying\nERROR: Ignored the following versions that require a different python version: "
         f"9.9 Requires-Python <3; {listed} Requires-Python >=99\nERROR: No matching distribution found for src=={version}"
     )
     done = subprocess.CompletedProcess([], 1, "", said)
