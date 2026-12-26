@@ -1,12 +1,15 @@
 import gzip
 import hashlib
+import http.server
 import io
 import os
 import re
 import shutil
+import socket
 import stat
 import subprocess
 import sys
+import threading
 import tomllib
 import venv
 import zipfile
@@ -1416,7 +1419,7 @@ def prepare_metadata_for_build_wheel(folder, settings=None):
     info = os.path.join(folder, "src-1.0.dist-info")
     os.makedirs(info)
     with open(os.path.join(info, "METADATA"), "w") as f:
-        f.write("Metadata-Version: 2.1\\nName: src\\nVersion: 1.0\\n")
+        f.write("Metadata-Version: 2.1\\nName: src\\nVersion: 1.0\\n{field}\\n")
     return "src-1.0.dist-info"
 
 def build_wheel(folder, settings=None, metadata=None):
@@ -1424,12 +1427,12 @@ def build_wheel(folder, settings=None, metadata=None):
 """
 
 
-def real_sdist(folder, requires=(), asks=(), crash="pass"):
+def real_sdist(folder, requires=(), asks=(), crash="pass", backend="backend", field="License: MIT", toml=""):
     files = {
         "PKG-INFO": "Metadata-Version: 2.1\nName: src\nVersion: 1.0\n",
         "pyproject.toml": f"[build-system]\nrequires = {list(requires)!r}\n"
-        'build-backend = "backend"\nbackend-path = ["."]\n',
-        "backend.py": BACKEND.format(asks=list(asks), crash=crash),
+        f'build-backend = "{backend}"\nbackend-path = ["."]\n{toml}',
+        "backend.py": BACKEND.format(asks=list(asks), crash=crash, field=field),
     }
     folder.mkdir()
     data = tar_gz({f"src-1.0/{name}": text.encode() for name, text in files.items()})
@@ -1455,7 +1458,17 @@ def pip_is_at_least(*wanted):
         ({"asks": ["toy>=2"]}, "toy", "does not accept a version build-tools.lock pins"),
         ({"requires": ["toy"]}, "changed", "SHA-256 that build-tools.lock does not list"),
         ({"asks": ["toy"]}, "changed", "SHA-256 that build-tools.lock does not list"),
-        ({"crash": "raise RuntimeError"}, "toy", "its build stopped while pip read the metadata"),
+        ({"requires": ["toy"], "asks": ["toy>=2"]}, "toy", "pip stopped while it read the archive's metadata"),
+        ({"requires": ["not a name"]}, "toy", "pip stopped while it read the archive's metadata"),
+        ({"backend": "gone"}, "toy", "pip stopped while it read the archive's metadata"),
+        ({"field": "Requires-Python: >=99"}, "toy", "pip stopped while it read the archive's metadata"),
+        ({"field": "Requires-Dist: not a name"}, "toy", "pip stopped while it read the archive's metadata"),
+        ({"toml": "not toml"}, "toy", "pip stopped while it read the archive's metadata"),
+        ({"crash": "raise RuntimeError"}, "toy", "pip stopped while it read the archive's metadata"),
+        (
+            {"crash": "raise RuntimeError('No matching distribution found for x')"},
+            "toy", "pip stopped while it read the archive's metadata",
+        ),
         ({"requires": ["toy"], "asks": ["toy==1.0"]}, "toy", "building a wheel from src-1.0.tar.gz failed"),
     ],
 )
@@ -1490,6 +1503,76 @@ def test_pip_not_getting_the_archive_is_a_file_gone_upstream(tmp_path, net, monk
     r = src_recipe(tmp_path, net, [("src", "1.0", [sdist if gone else b"other bytes"])], "src")
     with pytest.raises(build.FetchError, match="source archive cannot be fetched"):
         build.collect_wheels(r, staged_dir(tmp_path), find_links=links)
+
+
+class Upstream(http.server.BaseHTTPRequestHandler):
+    """Every way an address can fail, by its first folder."""
+
+    def do_GET(self):
+        how = self.path.split("/")[1]
+        if how == "cut":
+            self.send_response(200)
+            self.send_header("Content-Length", "100000")
+            self.end_headers()
+            self.wfile.write(b"x" * 10)
+        elif how == "hang-up":
+            self.connection.shutdown(socket.SHUT_RDWR)
+        else:
+            self.send_error(int(how))
+        self.close_connection = True
+
+    def log_message(self, *args):
+        pass
+
+
+@pytest.mark.skipif(not pip_is_at_least(26, 1), reason="needs pip 26.1 or later")
+@pytest.mark.parametrize(
+    "links, gone",
+    [
+        ('<a href="http://127.0.0.1:{port}/404/src-1.0.tar.gz">src-1.0.tar.gz</a>', True),
+        ('<a href="http://127.0.0.1:{port}/503/src-1.0.tar.gz">src-1.0.tar.gz</a>', True),
+        ('<a href="http://127.0.0.1:{port}/cut/src-1.0.tar.gz">src-1.0.tar.gz</a>', True),
+        ('<a href="http://127.0.0.1:{port}/hang-up/src-1.0.tar.gz">src-1.0.tar.gz</a>', True),
+        ('<a href="http://127.0.0.1:{closed}/src-1.0.tar.gz">src-1.0.tar.gz</a>', True),
+        # another version is not for this Python, and the pinned one is gone
+        ('<a href="http://127.0.0.1:{port}/404/src-2.0.tar.gz" data-requires-python="&gt;=99">src-2.0.tar.gz</a>', True),
+        # the pinned version is there, but not for this Python
+        ('<a href="http://127.0.0.1:{port}/404/src-1.0.tar.gz" data-requires-python="&gt;=99">src-1.0.tar.gz</a>', False),
+    ],
+    ids=["404", "503", "cut short", "hung up", "refused", "other version", "other Python"],
+)
+def test_pip_not_reaching_the_archive_is_a_file_gone_upstream(tmp_path, net, monkeypatch, links, gone):
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Upstream)
+    with socket.socket() as unused:
+        unused.bind(("127.0.0.1", 0))
+        closed = unused.getsockname()[1]
+    page = tmp_path / "links.html"
+    page.write_text(f"<!doctype html><html><body>{links.format(port=server.server_port, closed=closed)}</body></html>")
+    lock = tmp_path / "build-tools.lock"
+    lock.write_text(lock_text([("toy", "1.0", [b"toy"])]))
+    monkeypatch.setattr(build, "BUILD_TOOLS", lock)
+    tool_env = build._tool_env
+    once = {"PIP_RETRIES": "0", "PIP_RESUME_RETRIES": "0", "NO_PROXY": "*"}
+    monkeypatch.setattr(build, "_tool_env", lambda tool: {**tool_env(tool), **once})
+    r = src_recipe(tmp_path, net, [("src", "1.0", [b"source archive"])], "src")
+    thread = threading.Thread(target=server.serve_forever)
+    thread.start()
+    try:
+        with pytest.raises(build.BuildError, match="^src 1.0: ") as err:
+            build.collect_wheels(r, staged_dir(tmp_path), find_links=page)
+    finally:
+        server.shutdown()
+        thread.join()
+        server.server_close()
+    assert isinstance(err.value, build.FetchError) is gone, err.value
+
+
+def test_what_pip_says_is_read_without_color_and_without_its_general_advice(monkeypatch):
+    monkeypatch.setenv("FORCE_COLOR", "1")
+    assert "FORCE_COLOR" not in build._tool_env("pip")
+    said = "ERROR: a tool is gone\nerror: subprocess-exited-with-error\n\nnote: not a problem with pip.\nhint: See above"
+    assert build._tail(said) == "ERROR: a tool is gone / error: subprocess-exited-with-error"
+    assert build._tail("note: only this") == "note: only this"
 
 
 def test_an_archive_that_is_gone_or_changed_is_still_a_fetch_error(tmp_path, net):
