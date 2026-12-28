@@ -3,7 +3,7 @@ kind = "notes"
 description = "Playbooks to read into the note and fill in"
 tags = ["notes", "playbooks"]
 upstream = "https://github.com/Real-Fruit-Snacks/pwn-playbooks"
-licence = "CC-BY-4.0"
+licence = "CC-BY-4.0 and GPL-3.0"
 arch = "any"
 
 [notes]

@@ -144,3 +144,9 @@ Changed on 2026-12-25:
 - A weekly `advisories` workflow runs osv-scanner over every recipe's `requirements.lock` and fails on a published advisory that recipe does not list. The 37 that stay, each held by a limit upstream sets, are in `recipes/<tool>/osv-scanner.toml` with the reason.
 - A weekly `upstream` workflow lists the recipes that are behind their upstream's latest release, in the run's summary. It changes nothing.
 - CI rebuilds and compares the published packages once, in a job of its own beside the Kali one, instead of in each of the three `packages` legs. A push that changes only the documentation or the tests no longer builds, installs or publishes the packages, and the workflow can be started by hand.
+
+Changed on 2026-12-28:
+
+- `playbooks` moves to 2026.12.28, with the same 166 playbooks. The package now also holds the GPL-3.0 text and names both licences: one command, Nishang's PowerShell one-liner in `04-foothold/shells`, is under the GPL.
+- Build 4 of `shell-tunnel` names its source by the commit number that repository has now. The two programs in it are the same.
+- Commits that got a new number when files were taken out of this repository's history are named by the new one, in `docs/tested.md` and `docs/PACKAGES.md`. `gophish` fetches its launcher from the tag of build 2 instead of an old commit; its package stays byte for byte the same.

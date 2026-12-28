@@ -80,7 +80,7 @@ pwn-broker keeps a Hack The Box machine in order on Kali Linux, and its `tool in
 | `peass-ng` | 2026.11.22 | upload | to upload: `linpeas.sh`, `winPEASx64.exe`, `winPEASany.exe`, `winPEAS.bat` | GPL-2.0-or-later with additional terms |
 | `penelope` | 0.21.0 | kali | `penelope`, on `python-3.13` | GPL-3.0-or-later |
 | `pkinit-tools` | 2025.01.03 | kali | `gettgtpkinit.py`, `getnthash.py`, `gets4uticket.py`, on `python-3.13` | MIT |
-| `playbooks` | 2026.12.18 | notes | playbooks to read into the note window with `:Pb <name>` | CC-BY-4.0 |
+| `playbooks` | 2026.12.28 | notes | playbooks to read into the note window with `:Pb <name>` | CC-BY-4.0 and GPL-3.0 |
 | `plink` | 0.85 | upload | to upload: `plink.exe`, `plink32.exe` | MIT |
 | `powerview` | 2020.08.17 | upload | to upload: `PowerView.ps1` | BSD-3-Clause |
 | `privesccheck` | 2026.10.28-1 | upload | to upload: `PrivescCheck.ps1` | BSD-3-Clause |
@@ -131,7 +131,7 @@ The [guide](guide.md) has the package format, the runtime, `build.py` and CI. [C
 
 ## Source code
 
-Twenty-six packages are under the GPL or the LGPL, which have whoever passes a program on say where its source is. Each of those packages names the upstream commit its files were made from, the tag that names that commit when upstream has one, and upstream's own source archive for it. The same line is in the build's release notes and in its card, beside the zip. These are the sources of the current builds:
+Twenty-seven packages are under the GPL or the LGPL, `playbooks` for one command in its notes, which have whoever passes a program on say where its source is. Each of those packages names the upstream commit its files were made from, the tag that names that commit when upstream has one, and upstream's own source archive for it. The same line is in the build's release notes and in its card, beside the zip. These are the sources of the current builds:
 
 | Package | Tag | Commit | Source archive |
 |---|---|---|---|
@@ -147,6 +147,7 @@ Twenty-six packages are under the GPL or the LGPL, which have whoever passes a p
 | `mitm6` | `v0.3.0` | `8e75884ab7c690d422b7da759c2f6d5426d8ef46` | <https://github.com/fox-it/mitm6/archive/refs/tags/v0.3.0.tar.gz> |
 | `peass-ng` | `20261122-25957cb1` | `9b04c047c407c82b37f1f693394b2957842161fb` | <https://github.com/peass-ng/PEASS-ng/archive/refs/tags/20261122-25957cb1.tar.gz> |
 | `penelope` | `v0.21.0` | `9b1cb3c86885dc45291f8475092b70041b4e14da` | <https://github.com/brightio/penelope/archive/refs/tags/v0.21.0.tar.gz> |
+| `playbooks` | `v2026.12.28` | `1a489965e93cc97ce670208a9a501d11f70e987a` | <https://github.com/Real-Fruit-Snacks/pwn-playbooks/archive/refs/tags/v2026.12.28.tar.gz> |
 | `pspy` | `v1.2.1` | `f9e6a1590a4312b9faa093d8dc84e19567977a6d` | <https://github.com/DominicBreuker/pspy/archive/refs/tags/v1.2.1.tar.gz> |
 | `pywhisker` | `1.0.0` | `6f610982152c0e8369b2af5080e0f2a2f427422c` | <https://github.com/ShutdownRepo/pywhisker/archive/refs/tags/1.0.0.tar.gz> |
 | `responder` | none | `424fbe53d6a61824e3c7685fe5f69668721b821e` | <https://github.com/lgandx/Responder/archive/424fbe53d6a61824e3c7685fe5f69668721b821e.zip> |
