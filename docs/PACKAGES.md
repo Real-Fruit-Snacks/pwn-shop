@@ -155,7 +155,7 @@ Twenty-six packages are under the GPL or the LGPL, which have whoever passes a p
 | `sccmhunter` | `v2.0.0` | `274ff48a1b56870d713e5bd029dcf2c1abbb71b8` | <https://github.com/garrettfoster13/sccmhunter/archive/refs/tags/v2.0.0.tar.gz> |
 | `sharphound` | `v2.18.0` | `d82326c2a0ac068a87718c7ad7f214a4f0969c53` | <https://github.com/SpecterOps/SharpHound/archive/refs/tags/v2.18.0.tar.gz> |
 | `sharpsccm` | `v2.0.14` | `d985c6931ee4901091ee98a7c1d80faf1b3d88a2` | <https://github.com/Mayyhem/SharpSCCM/archive/refs/tags/v2.0.14.tar.gz> |
-| `shell-tunnel` | `v1.4.2` | `d60e29c9d62ecab34bf4fa00f189b910873b529d` | <https://github.com/Real-Fruit-Snacks/shell-tunnel/archive/refs/tags/v1.4.2.tar.gz> |
+| `shell-tunnel` | `v1.4.2` | `ef2f3095d8b1e0aea3055be1b9d6f6b3000e6090` | <https://github.com/Real-Fruit-Snacks/shell-tunnel/archive/refs/tags/v1.4.2.tar.gz> |
 | `shhhloader` | none | `f5f1ed1cf004e49d6d10b5a98038213b467a7d0b` | <https://github.com/icyguider/Shhhloader/archive/f5f1ed1cf004e49d6d10b5a98038213b467a7d0b.zip> |
 | `sliver` | `v1.7.9` | `6cf3ad78bdc6eed799186194e6f4e6fd662dcd8c` | <https://github.com/BishopFox/sliver/archive/refs/tags/v1.7.9.tar.gz> |
 | `snaffler` | `1.0.244` | `50ed78372b2cdf6df5a61cfdf6fd49c0d575331f` | <https://github.com/SnaffCon/Snaffler/archive/refs/tags/1.0.244.tar.gz> |

@@ -1,5 +1,5 @@
 version = "1.4.2"
-build = 3
+build = 4
 
 # Upstream lists these SHA-256 values in SHA256SUMS.txt; the downloads match.
 
@@ -19,5 +19,5 @@ to = "files/shell-tunnel.exe"
 
 [source_code]
 tag = "v1.4.2"
-commit = "d60e29c9d62ecab34bf4fa00f189b910873b529d"
+commit = "ef2f3095d8b1e0aea3055be1b9d6f6b3000e6090"
 url = "https://github.com/Real-Fruit-Snacks/shell-tunnel/archive/refs/tags/v1.4.2.tar.gz"
